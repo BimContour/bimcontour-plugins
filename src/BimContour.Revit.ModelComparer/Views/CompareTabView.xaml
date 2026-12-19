@@ -1,0 +1,167 @@
+<UserControl
+    x:Class="BimContour.Revit.ModelComparer.Views.CompareTabView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:viewModel="clr-namespace:BimContour.Revit.ModelComparer.ViewModels"
+    xmlns:controls="http://bimcontour.ru/revit/ui/controls"
+    mc:Ignorable="d"
+    d:DataContext="{d:DesignInstance viewModel:CompareTabViewModel}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <controls:UiResources />
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Style="{StaticResource StepBlockStyle}">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                    <TextBlock
+                        Text="Шаг 1. Модели"
+                        FontWeight="Bold"
+                        VerticalAlignment="Center"
+                        Margin="0,0,6,0" />
+                    <controls:InfoHint Hint="Сравниваются два открытых документа проекта — старая и новая версии модели. Элементы сопоставляются по UniqueId, поэтому Id и порядок элементов в файлах не важны." />
+                </StackPanel>
+                <Grid Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock
+                        Grid.Column="0"
+                        Text="Старая модель:"
+                        VerticalAlignment="Center"
+                        Margin="0,0,8,0" />
+                    <ComboBox
+                        Grid.Column="1"
+                        Width="440"
+                        VerticalContentAlignment="Center"
+                        ItemsSource="{Binding Documents}"
+                        DisplayMemberPath="DisplayName"
+                        SelectedItem="{Binding OriginalDocument}"
+                        ToolTip="Документ с исходной версией модели." />
+                </Grid>
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock
+                        Grid.Column="0"
+                        Text="Новая модель:"
+                        VerticalAlignment="Center"
+                        Margin="0,0,8,0" />
+                    <ComboBox
+                        Grid.Column="1"
+                        Width="440"
+                        VerticalContentAlignment="Center"
+                        ItemsSource="{Binding Documents}"
+                        DisplayMemberPath="DisplayName"
+                        SelectedItem="{Binding ModifiedDocument}"
+                        ToolTip="Документ с новой версией модели." />
+                </Grid>
+                <Button
+                    Content="Обновить список"
+                    Command="{Binding RefreshDocumentsCommand}"
+                    Padding="10,3"
+                    HorizontalAlignment="Left"
+                    ToolTip="Перечитывает список открытых документов Revit." />
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Row="1" Style="{StaticResource StepBlockStyle}">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                    <TextBlock
+                        Text="Шаг 2. Что сравнивать"
+                        FontWeight="Bold"
+                        VerticalAlignment="Center"
+                        Margin="0,0,6,0" />
+                    <controls:InfoHint Hint="Код сравнивается у сопоставленных элементов: пусто в обеих моделях или равно — расхождения нет." />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock
+                        Text="Параметр кода:"
+                        VerticalAlignment="Center"
+                        Margin="0,0,8,0" />
+                    <TextBox
+                        Width="280"
+                        VerticalContentAlignment="Center"
+                        Text="{Binding CodeParameterName, UpdateSourceTrigger=LostFocus}" />
+                    <controls:InfoHint
+                        Margin="6,0,0,0"
+                        Hint="Имя параметра кода. Значение читается с типа, затем с экземпляра." />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                    <CheckBox
+                        Content="Учитывать элементы из загруженных связей"
+                        IsChecked="{Binding IncludeLinkedElements}"
+                        VerticalContentAlignment="Center"
+                        ToolTip="Сравнивать элементы загруженных связанных моделей обоих документов." />
+                    <controls:InfoHint
+                        Margin="6,0,0,0"
+                        Hint="Элементы загруженных прямых связей входят в отчёт с именем связи; выгруженные и вложенные связи не читаются. Элементы связей нельзя выделить в Revit." />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                    <CheckBox
+                        Content="Проверять геометрию"
+                        IsChecked="{Binding IncludeGeometry}"
+                        VerticalContentAlignment="Center"
+                        ToolTip="Сравнивать габариты и объём сопоставленных элементов между версиями модели." />
+                    <controls:InfoHint
+                        Margin="6,0,0,0"
+                        Hint="Геометрия сравнивается у сопоставленных элементов по габаритам (допуск 1 мм) и объёму (0,1 %) — независимо от кода и параметров. Чтение геометрии увеличивает время прогона." />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <Button
+            Grid.Row="2"
+            Content="Сравнить модели"
+            Command="{Binding CompareCommand}"
+            Padding="20,8"
+            FontSize="16"
+            FontWeight="SemiBold"
+            HorizontalAlignment="Left"
+            ToolTip="Читает обе модели (и элементы загруженных связей, если включена галочка) и строит отчёт. В модель ничего не записывается." />
+
+        <Border Grid.Row="3" Style="{StaticResource StepBlockStyle}" Margin="0,12,0,0">
+            <StackPanel>
+                <TextBlock
+                    Text="Сводка последнего прогона"
+                    FontWeight="Bold"
+                    Margin="0,0,0,6" />
+                <TextBlock Text="{Binding SummaryText}" TextWrapping="Wrap" />
+                <TextBlock
+                    Text="{Binding LinksSummary}"
+                    TextWrapping="Wrap"
+                    Margin="0,6,0,0"
+                    Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                    Visibility="{Binding HasLinksSummary, Converter={StaticResource BooleanToVisibilityConverter}}" />
+            </StackPanel>
+        </Border>
+
+        <controls:StatusMessageBar
+            Grid.Row="5"
+            Margin="0,10,0,0"
+            Message="{Binding StatusMessage, Mode=OneWay}"
+            IsError="{Binding IsError}"
+            IsBusy="{Binding IsBusy}"
+            IconSource="../Resources/Icons/StatusError16.png" />
+    </Grid>
+</UserControl>

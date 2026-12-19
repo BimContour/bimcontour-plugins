@@ -1,0 +1,84 @@
+{
+  "outputDir": "Resources/Icons",
+  "color": "#1E1E1E",
+  "icons": [
+    {
+      "name": "RibbonIcon",
+      "symbol": "tag-text-outline",
+      "outputs": [
+        { "file": "RibbonIcon16.png", "size": 16, "format": "png" },
+        { "file": "RibbonIcon32.png", "size": 32, "format": "png" }
+      ]
+    },
+    {
+      "name": "TabInstruction",
+      "symbol": "help-circle-outline",
+      "outputs": [
+        { "file": "TabInstruction16.png", "size": 16, "format": "png" }
+      ]
+    },
+    {
+      "name": "TabReferences",
+      "symbol": "bookshelf",
+      "outputs": [
+        { "file": "TabReferences16.png", "size": 16, "format": "png" }
+      ]
+    },
+    {
+      "name": "TabCodes",
+      "symbol": "file-tree-outline",
+      "outputs": [
+        { "file": "TabCodes16.png", "size": 16, "format": "png" }
+      ]
+    },
+    {
+      "name": "TabContexts",
+      "symbol": "text-box-outline",
+      "outputs": [
+        { "file": "TabContexts16.png", "size": 16, "format": "png" }
+      ]
+    },
+    {
+      "name": "TabProject",
+      "symbol": "folder-text-outline",
+      "outputs": [
+        { "file": "TabProject16.png", "size": 16, "format": "png" }
+      ]
+    },
+    {
+      "name": "TabSelection",
+      "symbol": "checkbox-marked-outline",
+      "outputs": [
+        { "file": "TabSelection16.png", "size": 16, "format": "png" }
+      ]
+    },
+    {
+      "name": "TabPreview",
+      "symbol": "eye-outline",
+      "outputs": [
+        { "file": "TabPreview16.png", "size": 16, "format": "png" }
+      ]
+    },
+    {
+      "name": "TabSettings",
+      "symbol": "cog",
+      "outputs": [
+        { "file": "TabSettings16.png", "size": 16, "format": "png" }
+      ]
+    },
+    {
+      "name": "StatusError",
+      "symbol": "alert-circle-outline",
+      "outputs": [
+        { "file": "StatusError16.png", "size": 16, "format": "png" }
+      ]
+    },
+    {
+      "name": "StatusWarning",
+      "symbol": "alert-outline",
+      "outputs": [
+        { "file": "StatusWarning16.png", "size": 16, "format": "png" }
+      ]
+    }
+  ]
+}

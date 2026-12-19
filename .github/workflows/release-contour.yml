@@ -1,0 +1,294 @@
+name: release-contour
+
+# Сборка и релиз bimcontour-plugins: билдит host add-in под все версии Revit (2022–2027),
+# собирает из них единый Inno Setup установщик (.exe) и публикует GitHub Release.
+# Заметки релиза генерируются из коммитов между этим и предыдущим релизом
+# (tooling/release/generate-release-notes.py), а не из статичного списка плагинов.
+#
+# Триггеры:
+#   - push тега v* (например v1.2.3)  -> версия берётся из тега
+#   - ручной запуск (workflow_dispatch) -> версия из input, создаётся тег v<version>;
+#     если передан input tag — собирается именно этот тег (версия — из тега)
+#   - ежедневный запуск из daily-release.yml -> workflow_dispatch с version+tag
+#     (первый push в main за календарный день; тег уже создан, релиз публикуется на нём)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Версия без "v" (напр. 1.13.1) для ручного запуска без tag: из неё создаётся тег и берётся версия сборки.'
+        required: false
+        default: '0.0.0'
+      tag:
+        description: 'Тег (напр. v1.13.1) для сборки именно этого коммита. Пусто — собрать ref запуска (main) и создать тег из version.'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+# Сериализация релизов: ежедневный и ручной запуски не должны идти одновременно
+# двумя полными сборками. cancel-in-progress: false — не отменять уже идущий релиз.
+concurrency:
+  group: release-contour
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # Билд host add-in под каждую версию Revit. Host тянет все модули-плагины
+  # через ProjectReference, поэтому достаточно собирать только его.
+  # ---------------------------------------------------------------------------
+  build:
+    name: Build Revit 20${{ matrix.revit }}
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        revit: [22, 23, 24, 25, 26, 27]
+    # Секреты подписи поднимаются в env job: контекст secrets недоступен в `if` шага,
+    # а env — доступен, поэтому «задан ли сертификат» проверяется через env.
+    env:
+      CODE_SIGNING_PFX_BASE64: ${{ secrets.CODE_SIGNING_PFX_BASE64 }}
+      CODE_SIGNING_PFX_PASSWORD: ${{ secrets.CODE_SIGNING_PFX_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Ежедневный/ручной запуск с явным tag собирает именно этот тег; на push
+          # тега inputs пусты -> github.ref (refs/tags/v*); ручной без tag -> main.
+          ref: ${{ github.event.inputs.tag || github.ref }}
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build host add-in (Release.R${{ matrix.revit }})
+        shell: pwsh
+        # dotnet build запускается из корня репо, чтобы подхватился global.json
+        # (SDK 10 + Microsoft.Testing.Platform). Release-конфиг даёт плоский publish
+        # без timestamp-папки (в отличие от Debug-деплоя).
+        run: |
+          $revit = "${{ matrix.revit }}"
+          $year  = "20$revit"
+          if ("${{ github.event_name }}" -eq "workflow_dispatch") {
+            $tag = "${{ github.event.inputs.tag }}"
+            if ($tag) {
+              # Ежедневный/ручной запуск с явным тегом: версия — из тега.
+              $version = $tag.TrimStart('v')
+            } else {
+              $version = "${{ github.event.inputs.version }}"
+            }
+          } else {
+            $version = "${{ github.ref_name }}".TrimStart('v')
+          }
+
+          dotnet build src/BimContour.Revit.Host/BimContour.Revit.Host.csproj `
+            -c "Release.R$revit" `
+            -p:LaunchRevit=false `
+            -p:DeployAddin=false `
+            -p:Version="$version"
+
+          # Запечатываем каждый плагин-модуль в единую самодостаточную DLL, чтобы разные
+          # версии одних и тех же зависимостей (Microsoft.Extensions.*, CommunityToolkit.Mvvm,
+          # ...) не конфликтовали с другими add-in'ами в одном процессе Revit.
+          ./tooling/seal/seal-modules.ps1 `
+            -PublishDir "src/BimContour.Revit.Host/bin/Release.R$revit/publish/BimContour.Revit.Host" `
+            -RevitVersion "20$revit"
+
+          $publish = "src/BimContour.Revit.Host/bin/Release.R$revit/publish"
+          if (-not (Test-Path "$publish/BimContour.Revit.Host.addin")) {
+            throw "Publish output missing: $publish"
+          }
+
+          $stage = "dist/Revit$year"
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item -Recurse -Force "$publish/BimContour.Revit.Host" "$stage/"
+          Copy-Item -Force "$publish/BimContour.Revit.Host.addin" "$stage/"
+
+      # Подпись host DLL публичным сертификатом УЦ: Revit читает «Разработчик»/«Сертиф. орган»
+      # из подписи сборки, а не из .addin. Шаг no-op, пока секреты не заданы (см. AGENTS.md).
+      - name: Sign host DLL (public certificate)
+        if: env.CODE_SIGNING_PFX_BASE64 != ''
+        shell: pwsh
+        run: |
+          $year = "20${{ matrix.revit }}"
+          ./tooling/signing/sign-ci.ps1 `
+            -File "dist/Revit$year/BimContour.Revit.Host/BimContour.Revit.Host.dll" `
+            -PfxBase64 $env:CODE_SIGNING_PFX_BASE64 `
+            -Password $env:CODE_SIGNING_PFX_PASSWORD
+
+      - name: Upload payload (Revit 20${{ matrix.revit }})
+        uses: actions/upload-artifact@v4
+        with:
+          name: Revit20${{ matrix.revit }}
+          path: dist/Revit20${{ matrix.revit }}/
+          if-no-files-found: error
+
+  # ---------------------------------------------------------------------------
+  # MCP stdio-сервер: один net48-бинарник на все версии Revit (запускается на любой
+  # машине с .NET Framework 4.8), установщик кладёт его в {Addins}\BimContour.Revit.Mcp.Server.
+  # ---------------------------------------------------------------------------
+  build-mcp-server:
+    name: Build MCP stdio server
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Publish server
+        shell: pwsh
+        run: |
+          dotnet publish src/BimContour.Revit.Mcp.Server/BimContour.Revit.Mcp.Server.csproj `
+            -c Release -o dist/McpServer
+
+      - name: Upload server
+        uses: actions/upload-artifact@v4
+        with:
+          name: McpServer
+          path: dist/McpServer/
+          if-no-files-found: error
+
+  # ---------------------------------------------------------------------------
+  # Сборка Inno Setup .exe из payload всех шести версий Revit.
+  # ---------------------------------------------------------------------------
+  installer:
+    name: Build installer (.exe)
+    needs: [build, build-mcp-server]
+    runs-on: windows-latest
+    env:
+      CODE_SIGNING_PFX_BASE64: ${{ secrets.CODE_SIGNING_PFX_BASE64 }}
+      CODE_SIGNING_PFX_PASSWORD: ${{ secrets.CODE_SIGNING_PFX_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+
+      - name: Resolve version
+        shell: pwsh
+        run: |
+          if ("${{ github.event_name }}" -eq "workflow_dispatch") {
+            $tag = "${{ github.event.inputs.tag }}"
+            if ($tag) {
+              # Ежедневный/ручной запуск с явным тегом: версия — из тега.
+              $version = $tag.TrimStart('v')
+            } else {
+              $version = "${{ github.event.inputs.version }}"
+            }
+          } else {
+            $version = "${{ github.ref_name }}".TrimStart('v')
+          }
+          "VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Download per-year payloads
+        uses: actions/download-artifact@v4
+        with:
+          pattern: Revit*
+          path: installer/dist
+          merge-multiple: false
+
+      - name: Download MCP server
+        uses: actions/download-artifact@v4
+        with:
+          name: McpServer
+          path: installer/dist/McpServer
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup -y --no-progress
+
+      - name: Compile setup.exe
+        shell: pwsh
+        working-directory: installer
+        run: iscc /DMyAppVersion="$env:VERSION" BimContour.Revit.Setup.iss
+
+      - name: Sign installer (public certificate)
+        if: env.CODE_SIGNING_PFX_BASE64 != ''
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem "installer/release/BimContour.Revit.Setup-*.exe" | Select-Object -First 1
+          ./tooling/signing/sign-ci.ps1 -File $setup.FullName -PfxBase64 $env:CODE_SIGNING_PFX_BASE64 -Password $env:CODE_SIGNING_PFX_PASSWORD
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer
+          path: installer/release/BimContour.Revit.Setup-*.exe
+          if-no-files-found: error
+
+  # ---------------------------------------------------------------------------
+  # GitHub Release с установщиком.
+  # ---------------------------------------------------------------------------
+  release:
+    name: Publish GitHub Release
+    needs: installer
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Собираем заметки для того же ref, что и остальные job: ежедневный/ручной
+          # запуск с tag — тег, push тега — тег, ручной без tag — ref запуска (main).
+          ref: ${{ github.event.inputs.tag || github.ref }}
+          # Full history is needed to diff the commits against the previous release tag
+          # (tooling/release/generate-release-notes.py runs `git log <prev>..<tag>`).
+          fetch-depth: 0
+
+      - name: Resolve version and tag
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            if [ -n "${{ github.event.inputs.tag }}" ]; then
+              # Явный тег (ежедневный релиз или ручной запуск по тегу): публикуем
+              # релиз на нём, версия — из тега. Собираются именно его коммиты (checkout ref).
+              TAG="${{ github.event.inputs.tag }}"
+              VERSION="${TAG#v}"
+            else
+              VERSION="${{ github.event.inputs.version }}"
+              TAG="v$VERSION"
+            fi
+          else
+            VERSION="${GITHUB_REF_NAME#v}"
+            TAG="$GITHUB_REF_NAME"
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+
+      - name: Resolve previous release tag
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # The changelog is a diff against the previous GitHub Release, not a static list:
+          # notes are generated from the commits between the previous tag and this one.
+          # [0] — последний опубликованный релиз: текущего ещё нет, его создаёт шаг ниже.
+          PREV_TAG="$(gh release list --exclude-drafts --limit 1 --json tagName --jq '.[0].tagName // empty')"
+          echo "PREV_TAG=$PREV_TAG" >> "$GITHUB_ENV"
+
+      - name: Download installer
+        uses: actions/download-artifact@v4
+        with:
+          name: installer
+          path: artifacts
+
+      - name: Create release and attach setup.exe
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 tooling/release/generate-release-notes.py "$VERSION" "$TAG" "$PREV_TAG" > /tmp/notes.md
+          gh release create "$TAG" \
+            artifacts/BimContour.Revit.Setup-*.exe \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "BimContour.Revit $VERSION" \
+            --notes-file /tmp/notes.md

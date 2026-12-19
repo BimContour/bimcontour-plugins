@@ -1,0 +1,77 @@
+<UserControl
+    x:Class="BimContour.Revit.ParameterManager.Views.PresetsView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:viewModel="clr-namespace:BimContour.Revit.ParameterManager.ViewModels"
+    xmlns:tables="http://bimcontour.ru/revit/ui/tables"
+    xmlns:controls="http://bimcontour.ru/revit/ui/controls"
+    mc:Ignorable="d"
+    d:DataContext="{d:DesignInstance viewModel:PresetsViewModel}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <controls:UiResources />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+            <Button Content="Загрузить" Command="{Binding LoadSelectedCommand}" Padding="10,4" Margin="0,0,8,0" />
+            <Button Content="Удалить" Command="{Binding DeleteSelectedCommand}" Padding="10,4" Margin="0,0,8,0" />
+            <Button Content="Обновить" Command="{Binding ReloadCommand}" Padding="10,4" />
+        </StackPanel>
+
+        <DockPanel Grid.Row="1" Margin="0,0,0,8">
+            <Button
+                DockPanel.Dock="Right"
+                Content="Сохранить"
+                Width="90"
+                Margin="8,0,0,0"
+                Command="{Binding SaveDirectoryCommand}" />
+            <Button
+                DockPanel.Dock="Right"
+                Content="Обзор…"
+                Width="80"
+                Margin="8,0,0,0"
+                Command="{Binding BrowseCommand}" />
+            <TextBlock Text="Каталог пресетов:" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <TextBox
+                Text="{Binding PresetsDirectory, UpdateSourceTrigger=PropertyChanged}"
+                VerticalContentAlignment="Center"
+                Padding="4" />
+        </DockPanel>
+
+        <DataGrid
+            x:Name="PresetsGrid"
+            Grid.Row="2"
+            ItemsSource="{Binding Presets}"
+            SelectedItem="{Binding SelectedPreset, Mode=TwoWay}"
+            AutoGenerateColumns="False"
+            CanUserAddRows="False"
+            CanUserSortColumns="True"
+            CanUserResizeColumns="True"
+            IsReadOnly="True"
+            SelectionMode="Single"
+            SelectionUnit="FullRow"
+            HeadersVisibility="Column"
+            Style="{StaticResource FilterableTableStyle}">
+            <DataGrid.Columns>
+                <DataGridTextColumn Binding="{Binding Name}" Header="Имя" Width="*" tables:TableFiltering.FilterPath="Name" />
+                <DataGridTextColumn Binding="{Binding ModeLabel}" Header="Режим" Width="180" tables:TableFiltering.FilterPath="ModeLabel" />
+                <DataGridTextColumn Binding="{Binding ParametersSummary}" Header="Параметры" Width="2*" tables:TableFiltering.FilterPath="ParametersSummary" />
+                <DataGridTextColumn Binding="{Binding ScopeLabel}" Header="Область" Width="120" tables:TableFiltering.FilterPath="ScopeLabel" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <controls:StatusMessageBar Grid.Row="3" Margin="0,8,0,0" Message="{Binding StatusMessage, Mode=OneWay}" />
+    </Grid>
+</UserControl>

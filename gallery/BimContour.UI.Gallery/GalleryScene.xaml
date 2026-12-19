@@ -1,0 +1,159 @@
+<UserControl
+    x:Class="BimContour.UI.Gallery.GalleryScene"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:kit="http://bimcontour.ru/ui/xaml"
+    xmlns:themes="http://bimcontour.ru/ui/themes">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <themes:BimContourResources/>
+            </ResourceDictionary.MergedDictionaries>
+            <Style x:Key="SectionTitleStyle" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="18"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="Foreground" Value="{DynamicResource BimContourTextPrimaryBrush}"/>
+                <Setter Property="Margin" Value="0,0,0,4"/>
+            </Style>
+            <Style x:Key="SectionDescriptionStyle" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{DynamicResource BimContourTextSecondaryBrush}"/>
+                <Setter Property="TextWrapping" Value="Wrap"/>
+                <Setter Property="Margin" Value="0,0,0,10"/>
+            </Style>
+            <Style x:Key="StateCardStyle" TargetType="Border">
+                <Setter Property="Width" Value="520"/>
+                <Setter Property="HorizontalAlignment" Value="Left"/>
+                <Setter Property="Margin" Value="0,0,12,12"/>
+                <Setter Property="Padding" Value="{StaticResource BimContourCardPadding}"/>
+                <Setter Property="Background" Value="{DynamicResource BimContourSurfaceCardBrush}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource BimContourStrokeCardBrush}"/>
+                <Setter Property="BorderThickness" Value="{StaticResource BimContourBorderThin}"/>
+                <Setter Property="CornerRadius" Value="{StaticResource BimContourCardCornerRadius}"/>
+            </Style>
+            <Style x:Key="StateLabelStyle" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{DynamicResource BimContourTextSecondaryBrush}"/>
+                <Setter Property="Margin" Value="0,0,0,6"/>
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <StackPanel Margin="16">
+        <TextBlock
+            Text="BimContour.UI"
+            FontSize="22"
+            FontWeight="SemiBold"
+            Foreground="{DynamicResource BimContourTextPrimaryBrush}" />
+        <TextBlock
+            Text="Чистый WPF-кит поверх WPF-UI 4.3: состояния normal / error / busy / empty, светлая и тёмная темы, узкое и широкое окно."
+            Style="{StaticResource SectionDescriptionStyle}"
+            Margin="0,4,0,18" />
+
+        <TextBlock Text="StatusBanner" Style="{StaticResource SectionTitleStyle}" />
+        <TextBlock
+            Text="Уведомление-карточка: цветной рельс, значок ошибки или вращающийся индикатор, текст можно выделить."
+            Style="{StaticResource SectionDescriptionStyle}" />
+        <WrapPanel>
+            <Border Style="{StaticResource StateCardStyle}">
+                <StackPanel>
+                    <TextBlock Text="normal" Style="{StaticResource StateLabelStyle}" />
+                    <kit:StatusBanner
+                        Message="Готово: обработано 12 элементов."
+                        IconSource="/BimContour.UI.Gallery;component/Resources/Icons/StatusError16.png" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource StateCardStyle}">
+                <StackPanel>
+                    <TextBlock Text="error" Style="{StaticResource StateLabelStyle}" />
+                    <kit:StatusBanner
+                        Message="Ошибка: не удалось записать параметр."
+                        IsError="True"
+                        IconSource="/BimContour.UI.Gallery;component/Resources/Icons/StatusError16.png" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource StateCardStyle}">
+                <StackPanel>
+                    <TextBlock Text="busy" Style="{StaticResource StateLabelStyle}" />
+                    <kit:StatusBanner
+                        Message="Идёт расчёт…"
+                        IsBusy="True"
+                        IconSource="/BimContour.UI.Gallery;component/Resources/Icons/StatusError16.png" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource StateCardStyle}">
+                <StackPanel>
+                    <TextBlock Text="empty" Style="{StaticResource StateLabelStyle}" />
+                    <kit:StatusBanner
+                        Message=""
+                        IconSource="/BimContour.UI.Gallery;component/Resources/Icons/StatusError16.png" />
+                    <TextBlock
+                        Text="Баннер скрыт: сообщения нет, операция не выполняется."
+                        Foreground="{DynamicResource BimContourTextSecondaryBrush}"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+        </WrapPanel>
+
+        <TextBlock Text="StepCard" Style="{StaticResource SectionTitleStyle}" />
+        <TextBlock
+            Text="Карточка шага с заголовком и (i)-подсказкой. Содержимое задаётся через StepCard.Body."
+            Style="{StaticResource SectionDescriptionStyle}" />
+        <WrapPanel>
+            <kit:StepCard
+                Width="520"
+                HorizontalAlignment="Left"
+                Title="Шаг 1. Проверка"
+                Hint="Проверяет выбранные элементы и показывает результат в таблице. Модель не изменяется.">
+                <kit:StepCard.Body>
+                    <StackPanel>
+                        <TextBlock
+                            Text="Нажмите «Проверить», чтобы получить список элементов."
+                            TextWrapping="Wrap" />
+                        <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                            <Button Content="Проверить" Padding="14,6" Margin="0,0,10,0" />
+                            <Button Content="Сбросить" Padding="14,6" />
+                        </StackPanel>
+                    </StackPanel>
+                </kit:StepCard.Body>
+            </kit:StepCard>
+            <kit:StepCard
+                Width="520"
+                HorizontalAlignment="Left"
+                Title="Шаг 2. Применение"
+                Hint="Записывает подготовленные значения в модель одной транзакцией.">
+                <kit:StepCard.Body>
+                    <StackPanel>
+                        <TextBlock
+                            Text="Кнопка ниже демонстрирует содержимое карточки."
+                            TextWrapping="Wrap" />
+                        <Button
+                            Content="Применить"
+                            Padding="14,6"
+                            Margin="0,10,0,0"
+                            HorizontalAlignment="Left" />
+                    </StackPanel>
+                </kit:StepCard.Body>
+            </kit:StepCard>
+        </WrapPanel>
+
+        <TextBlock Text="EmptyState" Style="{StaticResource SectionTitleStyle}" />
+        <TextBlock
+            Text="Пустое состояние таблицы: подсказка по центру и прозрачная для кликов поверхность."
+            Style="{StaticResource SectionDescriptionStyle}" />
+        <Border Style="{StaticResource StateCardStyle}">
+            <StackPanel>
+                <Border
+                    Height="140"
+                    Background="{DynamicResource BimContourSurfaceCardBrush}"
+                    BorderBrush="{DynamicResource BimContourStrokeCardBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource BimContourCardCornerRadius}">
+                    <Grid>
+                        <kit:EmptyState
+                            IsEmpty="True"
+                            Message="Строк нет: измените фильтры или запустите расчёт." />
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

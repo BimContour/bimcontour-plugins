@@ -1,0 +1,40 @@
+@if (State.IsVisible)
+{
+    <div class="@GetStatusClass()" role="@(State.IsError ? "alert" : "status")" aria-live="polite">
+        <span class="bc-status__rail" aria-hidden="true"></span>
+        <div class="bc-status__content">
+            @if (State.IsError)
+            {
+                <span class="bc-status__icon" aria-hidden="true">!</span>
+            }
+            else if (State.IsBusy)
+            {
+                <span class="bc-status__spinner" aria-hidden="true"></span>
+            }
+            <span class="bc-status__message">@State.Message</span>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public string Message { get; set; } = string.Empty;
+
+    [Parameter]
+    public bool IsError { get; set; }
+
+    [Parameter]
+    public bool IsBusy { get; set; }
+
+    private StatusBannerState State => StatusBannerState.From(Message, IsError, IsBusy);
+
+    private string GetStatusClass()
+    {
+        return State.Kind switch
+        {
+            StatusKind.Error => "bc-status bc-status--error",
+            StatusKind.Busy => "bc-status bc-status--busy",
+            _ => "bc-status"
+        };
+    }
+}

@@ -1,0 +1,267 @@
+<UserControl
+    x:Class="BimContour.Revit.PanelToWall.Views.SettingsTabView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:viewModel="clr-namespace:BimContour.Revit.PanelToWall.ViewModels"
+    xmlns:text="clr-namespace:BimContour.Revit.PanelToWall.Localization"
+    xmlns:controls="http://bimcontour.ru/revit/ui/controls"
+    mc:Ignorable="d"
+    d:DataContext="{d:DesignInstance viewModel:SettingsTabViewModel}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <controls:UiResources />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+                <!-- Типы: имена, по которым плагин находит панель, базу и существующий тип стены. -->
+                <Border Style="{StaticResource StepBlockStyle}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <TextBlock
+                                Text="{x:Static text:PanelToWallSettingsText.TypesSectionTitleText}"
+                                FontWeight="Bold"
+                                VerticalAlignment="Center"
+                                Margin="0,0,6,0" />
+                            <controls:InfoHint Hint="{x:Static text:PanelToWallSettingsText.TypesHintText}" VerticalAlignment="Center" />
+                        </StackPanel>
+
+                        <Grid Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="300" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{x:Static text:PanelToWallSettingsText.TargetPanelTypeLabelText}" VerticalAlignment="Center" />
+                            <controls:InfoHint
+                                Grid.Column="1"
+                                Margin="6,0,0,0"
+                                Hint="{x:Static text:PanelToWallSettingsText.TargetPanelTypeHintText}"
+                                VerticalAlignment="Center" />
+                            <ComboBox
+                                Grid.Column="2"
+                                Width="360"
+                                ItemsSource="{Binding AvailablePanelTypes}"
+                                SelectedItem="{Binding TargetPanelTypeName, Mode=TwoWay}" />
+                        </Grid>
+
+                        <Grid Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="300" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{x:Static text:PanelToWallSettingsText.BaseTypeLabelText}" VerticalAlignment="Center" />
+                            <controls:InfoHint
+                                Grid.Column="1"
+                                Margin="6,0,0,0"
+                                Hint="{x:Static text:PanelToWallSettingsText.BaseTypeHintText}"
+                                VerticalAlignment="Center" />
+                            <ComboBox
+                                Grid.Column="2"
+                                Width="360"
+                                ItemsSource="{Binding AvailableBaseWallTypes}"
+                                SelectedItem="{Binding BaseWallTypeName, Mode=TwoWay}" />
+                        </Grid>
+
+                        <Grid Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="300" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{x:Static text:PanelToWallSettingsText.FallbackTypesLabelText}" VerticalAlignment="Center" />
+                            <controls:InfoHint
+                                Grid.Column="1"
+                                Margin="6,0,0,0"
+                                Hint="{x:Static text:PanelToWallSettingsText.FallbackTypesHintText}"
+                                VerticalAlignment="Center" />
+                            <ListBox
+                                Grid.Column="2"
+                                Width="360"
+                                Height="120"
+                                ItemsSource="{Binding FallbackTypeOptions}"
+                                ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <CheckBox
+                                            Content="{Binding Name}"
+                                            IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                            Margin="2,0,0,0" />
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="300" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{x:Static text:PanelToWallSettingsText.NewTypePrefixLabelText}" VerticalAlignment="Center" />
+                            <controls:InfoHint
+                                Grid.Column="1"
+                                Margin="6,0,0,0"
+                                Hint="{x:Static text:PanelToWallSettingsText.NewTypePrefixHintText}"
+                                VerticalAlignment="Center" />
+                            <ComboBox
+                                Grid.Column="2"
+                                Width="360"
+                                ItemsSource="{Binding AvailableTypeNamePrefixes}"
+                                SelectedItem="{Binding NewWallTypeNamePrefix, Mode=TwoWay}" />
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="300" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{x:Static text:PanelToWallSettingsText.IfcExportAsLabelText}" VerticalAlignment="Center" />
+                            <controls:InfoHint
+                                Grid.Column="1"
+                                Margin="6,0,0,0"
+                                Hint="{x:Static text:PanelToWallSettingsText.IfcExportAsHintText}"
+                                VerticalAlignment="Center" />
+                            <ComboBox
+                                Grid.Column="2"
+                                Width="360"
+                                ItemsSource="{Binding AvailableIfcClasses}"
+                                SelectedItem="{Binding IfcExportAs, Mode=TwoWay}" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Допуски и бизнес-правила, которые читаются планировщиком и транзакцией. -->
+                <Border Style="{StaticResource StepBlockStyle}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <TextBlock
+                                Text="{x:Static text:PanelToWallSettingsText.RulesSectionTitleText}"
+                                FontWeight="Bold"
+                                VerticalAlignment="Center"
+                                Margin="0,0,6,0" />
+                            <controls:InfoHint Hint="{x:Static text:PanelToWallSettingsText.RulesHintText}" VerticalAlignment="Center" />
+                        </StackPanel>
+
+                        <Grid Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="300" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{x:Static text:PanelToWallSettingsText.MaxGapLabelText}" VerticalAlignment="Center" />
+                            <controls:InfoHint
+                                Grid.Column="1"
+                                Margin="6,0,0,0"
+                                Hint="{x:Static text:PanelToWallSettingsText.MaxGapHintText}"
+                                VerticalAlignment="Center" />
+                            <TextBox
+                                Grid.Column="2"
+                                Width="100"
+                                VerticalContentAlignment="Center"
+                                Text="{Binding MaxPanelGapText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </Grid>
+
+                        <Grid Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="300" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{x:Static text:PanelToWallSettingsText.AboveStartToleranceLabelText}" VerticalAlignment="Center" />
+                            <controls:InfoHint
+                                Grid.Column="1"
+                                Margin="6,0,0,0"
+                                Hint="{x:Static text:PanelToWallSettingsText.AboveStartToleranceHintText}"
+                                VerticalAlignment="Center" />
+                            <TextBox
+                                Grid.Column="2"
+                                Width="100"
+                                VerticalContentAlignment="Center"
+                                Text="{Binding AboveStartToleranceText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </Grid>
+
+                        <Grid Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="300" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{x:Static text:PanelToWallSettingsText.VerticalMullionThresholdLabelText}" VerticalAlignment="Center" />
+                            <controls:InfoHint
+                                Grid.Column="1"
+                                Margin="6,0,0,0"
+                                Hint="{x:Static text:PanelToWallSettingsText.VerticalMullionThresholdHintText}"
+                                VerticalAlignment="Center" />
+                            <TextBox
+                                Grid.Column="2"
+                                Width="100"
+                                VerticalContentAlignment="Center"
+                                Text="{Binding VerticalMullionThresholdText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </Grid>
+
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="300" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{x:Static text:PanelToWallSettingsText.MullionBoundaryToleranceLabelText}" VerticalAlignment="Center" />
+                            <controls:InfoHint
+                                Grid.Column="1"
+                                Margin="6,0,0,0"
+                                Hint="{x:Static text:PanelToWallSettingsText.MullionBoundaryToleranceHintText}"
+                                VerticalAlignment="Center" />
+                            <TextBox
+                                Grid.Column="2"
+                                Width="100"
+                                VerticalContentAlignment="Center"
+                                Text="{Binding MullionBoundaryToleranceText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </Grid>
+
+                        <StackPanel Orientation="Horizontal">
+                            <CheckBox
+                                Content="{x:Static text:PanelToWallSettingsText.UngroupGroupsLabelText}"
+                                VerticalContentAlignment="Center"
+                                IsChecked="{Binding UngroupGroups, Mode=TwoWay}" />
+                            <controls:InfoHint
+                                Margin="6,0,0,0"
+                                Hint="{x:Static text:PanelToWallSettingsText.UngroupGroupsHintText}"
+                                VerticalAlignment="Center" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Button
+            Grid.Row="1"
+            HorizontalAlignment="Right"
+            Margin="0,10,0,0"
+            Padding="12,4"
+            Content="{x:Static text:PanelToWallSettingsText.SaveButtonText}"
+            Command="{Binding SaveCommand}" />
+
+        <controls:StatusMessageBar
+            Grid.Row="2"
+            Margin="0,8,0,0"
+            Message="{Binding StatusMessage, Mode=OneWay}"
+            IsError="{Binding IsStatusError}"
+            IsBusy="{Binding IsBusy}"
+            IconSource="../Resources/Icons/StatusError16.png" />
+    </Grid>
+</UserControl>

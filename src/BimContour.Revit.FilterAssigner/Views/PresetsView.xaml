@@ -1,0 +1,113 @@
+<UserControl
+    x:Class="BimContour.Revit.FilterAssigner.Views.PresetsView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:viewModel="clr-namespace:BimContour.Revit.FilterAssigner.ViewModels"
+    xmlns:tables="http://bimcontour.ru/revit/ui/tables"
+    xmlns:controls="http://bimcontour.ru/revit/ui/controls"
+    mc:Ignorable="d"
+    d:DataContext="{d:DesignInstance viewModel:PresetsViewModel}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <controls:UiResources />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Primary actions: load a preset into the form, or apply several at once without the form. -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+            <Button Content="Загрузить" Command="{Binding LoadSelectedCommand}" Padding="10,4" Margin="0,0,8,0" />
+            <Button
+                Content="Назначить выбранные"
+                Command="{Binding ApplySelectedPresetsCommand}"
+                Padding="14,4"
+                FontWeight="SemiBold"
+                Margin="0,0,6,0"
+                ToolTip="Применить все отмеченные пресеты сразу, по порядку в списке" />
+            <controls:InfoHint
+                Margin="0,0,8,0"
+                Hint="Отметьте несколько пресетов — они применятся по порядку в один заход, без загрузки в форму. Результаты — на вкладке «Результаты» со столбцом «Пресет»; ошибка одного пресета не прерывает остальные." />
+            <Button Content="Удалить" Command="{Binding DeleteSelectedCommand}" Padding="10,4" Margin="0,0,8,0" />
+            <Button Content="Обновить" Command="{Binding ReloadCommand}" Padding="10,4" />
+        </StackPanel>
+
+        <!-- Multi-selection of the table rows; the checkboxes are the first table column. -->
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,8">
+            <Button Content="Выбрать все" Command="{Binding SelectAllPresetsCommand}" Padding="10,4" Margin="0,0,8,0" />
+            <Button Content="Снять выбор" Command="{Binding ClearPresetSelectionCommand}" Padding="10,4" Margin="0,0,8,0" />
+            <TextBlock
+                Text="Отмечено:"
+                VerticalAlignment="Center"
+                Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+            <TextBlock
+                Text="{Binding SelectedPresetsCount}"
+                VerticalAlignment="Center"
+                Margin="4,0,0,0"
+                Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+        </StackPanel>
+
+        <DockPanel Grid.Row="2" Margin="0,0,0,8">
+            <Button
+                DockPanel.Dock="Right"
+                Content="Сохранить"
+                Width="90"
+                Margin="8,0,0,0"
+                Command="{Binding SaveDirectoryCommand}" />
+            <Button
+                DockPanel.Dock="Right"
+                Content="Обзор…"
+                Width="80"
+                Margin="8,0,0,0"
+                Command="{Binding BrowseCommand}" />
+            <TextBlock Text="Каталог пресетов:" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <TextBox
+                Text="{Binding PresetsDirectory, UpdateSourceTrigger=PropertyChanged}"
+                VerticalContentAlignment="Center"
+                Padding="4" />
+        </DockPanel>
+
+        <DataGrid
+            x:Name="PresetsGrid"
+            Grid.Row="3"
+            ItemsSource="{Binding Presets}"
+            SelectedItem="{Binding SelectedPreset, Mode=TwoWay}"
+            AutoGenerateColumns="False"
+            CanUserAddRows="False"
+            CanUserSortColumns="True"
+            CanUserResizeColumns="True"
+            IsReadOnly="True"
+            SelectionMode="Single"
+            SelectionUnit="FullRow"
+            HeadersVisibility="Column"
+            Style="{StaticResource FilterableTableStyle}">
+            <DataGrid.Columns>
+                <DataGridTemplateColumn Width="40" Header="✓" CanUserSort="False">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <CheckBox
+                                IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                Style="{StaticResource TableCellCheckBoxStyle}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Binding="{Binding Name}" Header="Имя" Width="*" tables:TableFiltering.FilterPath="Name" />
+                <DataGridTextColumn Binding="{Binding ScopeLabel}" Header="Область" Width="120" tables:TableFiltering.FilterPath="ScopeLabel" />
+                <DataGridTextColumn Binding="{Binding RulesSummary}" Header="Назначения" Width="2*" tables:TableFiltering.FilterPath="RulesSummary" />
+                <DataGridTextColumn Binding="{Binding FilterSummary}" Header="Фильтр" Width="160" tables:TableFiltering.FilterPath="FilterSummary" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <controls:StatusMessageBar Grid.Row="4" Margin="0,8,0,0" Message="{Binding StatusMessage, Mode=OneWay}" />
+    </Grid>
+</UserControl>

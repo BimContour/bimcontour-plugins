@@ -1,0 +1,119 @@
+<UserControl
+    x:Class="BimContour.Revit.Cutoff.Views.ResultsTabView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:viewModel="clr-namespace:BimContour.Revit.Cutoff.ViewModels"
+    xmlns:tables="http://bimcontour.ru/revit/ui/tables"
+    xmlns:controls="http://bimcontour.ru/revit/ui/controls"
+    mc:Ignorable="d"
+    d:DataContext="{d:DesignInstance viewModel:ResultsTabViewModel}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <controls:UiResources />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+            <Button Content="Выделить в модели" Command="{Binding SelectElementsCommand}" Padding="10,4" Margin="0,0,8,0" />
+            <Button Content="Копировать Id" Command="{Binding CopyIdsCommand}" Padding="10,4" />
+        </StackPanel>
+
+        <DockPanel Grid.Row="1" Margin="0,0,2,6">
+            <TextBlock
+                x:Name="RowCounter"
+                DockPanel.Dock="Right"
+                Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+            <TextBlock
+                Text="{Binding SummaryText}"
+                Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                TextTrimming="CharacterEllipsis" />
+        </DockPanel>
+
+        <Grid Grid.Row="2">
+            <DataGrid
+                x:Name="ResultsGrid"
+                ItemsSource="{Binding Rows}"
+                AutoGenerateColumns="False"
+                CanUserAddRows="False"
+                CanUserSortColumns="True"
+                CanUserResizeColumns="True"
+                IsReadOnly="True"
+                SelectionMode="Extended"
+                SelectionUnit="FullRow"
+                HeadersVisibility="Column"
+                SelectionChanged="OnResultsSelectionChanged"
+                Style="{StaticResource FilterableTableStyle}"
+                tables:TableFiltering.CounterTarget="{Binding ElementName=RowCounter}">
+                <DataGrid.Columns>
+                    <DataGridTextColumn
+                        Binding="{Binding Operation, Mode=OneWay}"
+                        Header="Операция"
+                        Width="190"
+                        tables:TableFiltering.FilterPath="Operation" />
+                    <DataGridTextColumn
+                        Binding="{Binding Level, Mode=OneWay}"
+                        Header="Этаж"
+                        Width="140"
+                        tables:TableFiltering.FilterPath="Level" />
+                    <DataGridTemplateColumn
+                        Header="Статус"
+                        Width="130"
+                        SortMemberPath="Status"
+                        tables:TableFiltering.FilterPath="Status">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock
+                                    Text="{Binding Status}"
+                                    Foreground="{Binding StatusBrush}"
+                                    FontWeight="SemiBold"
+                                    VerticalAlignment="Center" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn
+                        Binding="{Binding ElementId, Mode=OneWay}"
+                        Header="Id"
+                        Width="80"
+                        tables:TableFiltering.FilterPath="ElementId" />
+                    <DataGridTextColumn
+                        Binding="{Binding Count, Mode=OneWay}"
+                        Header="Количество"
+                        Width="90"
+                        tables:TableFiltering.FilterPath="Count" />
+                    <DataGridTextColumn
+                        Binding="{Binding LengthText, Mode=OneWay}"
+                        SortMemberPath="LengthMm"
+                        Header="Длина, мм"
+                        Width="100"
+                        tables:TableFiltering.FilterPath="LengthText" />
+                    <DataGridTextColumn
+                        Binding="{Binding Message, Mode=OneWay}"
+                        Header="Сообщение"
+                        Width="1*"
+                        tables:TableFiltering.FilterPath="Message" />
+                </DataGrid.Columns>
+            </DataGrid>
+            <controls:TableEmptyOverlay IsEmpty="{Binding IsEmpty}" Message="Выполните операцию на вкладке «Главное»." />
+        </Grid>
+
+        <controls:StatusMessageBar
+            Grid.Row="3"
+            Margin="0,10,0,0"
+            Message="{Binding StatusMessage, Mode=OneWay}"
+            IsError="{Binding IsError}"
+            IsBusy="{Binding IsBusy}"
+            IconSource="../Resources/Icons/StatusError16.png" />
+    </Grid>
+</UserControl>

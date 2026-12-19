@@ -1,0 +1,35 @@
+{
+  "outputDir": "Resources/Icons",
+  "color": "#1E1E1E",
+  "icons": [
+    {
+      "name": "RibbonIcon",
+      "symbol": "file-document-check-outline",
+      "outputs": [
+        { "file": "RibbonIcon16.png", "size": 16, "format": "png" },
+        { "file": "RibbonIcon32.png", "size": 32, "format": "png" }
+      ]
+    },
+    {
+      "name": "TabReport",
+      "symbol": "chart-pie",
+      "outputs": [
+        { "file": "TabReport16.png", "size": 16, "format": "png" }
+      ]
+    },
+    {
+      "name": "TabSettings",
+      "symbol": "cog-outline",
+      "outputs": [
+        { "file": "TabSettings16.png", "size": 16, "format": "png" }
+      ]
+    },
+    {
+      "name": "TabInstruction",
+      "symbol": "help-circle-outline",
+      "outputs": [
+        { "file": "TabInstruction16.png", "size": 16, "format": "png" }
+      ]
+    }
+  ]
+}

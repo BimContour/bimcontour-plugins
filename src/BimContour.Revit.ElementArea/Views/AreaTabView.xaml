@@ -1,0 +1,252 @@
+<UserControl
+    x:Class="BimContour.Revit.ElementArea.Views.AreaTabView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:viewModel="clr-namespace:BimContour.Revit.ElementArea.ViewModels"
+    xmlns:text="clr-namespace:BimContour.Revit.ElementArea.Localization"
+    xmlns:controls="http://bimcontour.ru/revit/ui/controls"
+    xmlns:tables="http://bimcontour.ru/revit/ui/tables"
+    mc:Ignorable="d"
+    d:DataContext="{d:DesignInstance viewModel:AreaTabViewModel}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <controls:UiResources />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="0" Margin="0,0,0,8" LastChildFill="False">
+            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                <Button
+                    Content="{x:Static text:ElementAreaText.CalculateButtonText}"
+                    Command="{Binding CalculateCommand}"
+                    ToolTip="{x:Static text:ElementAreaText.CalculateToolTipText}"
+                    Padding="10,4" />
+                <controls:InfoHint
+                    Hint="{x:Static text:ElementAreaText.DefaultFilterHintText}"
+                    VerticalAlignment="Center"
+                    Margin="6,0,16,0" />
+                <Button
+                    Content="{x:Static text:ElementAreaText.WriteButtonText}"
+                    Command="{Binding WriteAreaCommand}"
+                    ToolTip="{x:Static text:ElementAreaText.WriteToolTipText}"
+                    Padding="10,4" />
+                <Button
+                    Content="{x:Static text:ElementAreaText.CopyButtonText}"
+                    Command="{Binding CopyCommand}"
+                    ToolTip="{x:Static text:ElementAreaText.CopyToolTipText}"
+                    Margin="8,0,0,0"
+                    Padding="10,4" />
+            </StackPanel>
+            <StackPanel
+                DockPanel.Dock="Right"
+                Orientation="Horizontal"
+                VerticalAlignment="Center">
+                <CheckBox
+                    Content="{x:Static text:ElementAreaText.OnlySelectedLabelText}"
+                    IsChecked="{Binding OnlySelected, Mode=TwoWay}"
+                    VerticalAlignment="Center" />
+                <controls:InfoHint
+                    Hint="{x:Static text:ElementAreaText.OnlySelectedHintText}"
+                    VerticalAlignment="Center"
+                    Margin="6,0,0,0" />
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Параметр, в который пишется площадь: имя и создание параметра проекта при отсутствии. -->
+        <Border
+            Grid.Row="1"
+            Margin="0,0,0,8"
+            Padding="12,8"
+            CornerRadius="4"
+            Background="{DynamicResource ControlFillColorSecondaryBrush}"
+            BorderBrush="{DynamicResource ControlStrokeColorSecondaryBrush}"
+            BorderThickness="1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock
+                    Grid.Column="0"
+                    Text="{x:Static text:ElementAreaText.ParameterStepTitle}"
+                    VerticalAlignment="Center"
+                    Margin="0,0,8,0"
+                    Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                <TextBox
+                    Grid.Column="1"
+                    Width="180"
+                    VerticalContentAlignment="Center"
+                    Text="{Binding ParameterName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                    ToolTip="{x:Static text:ElementAreaText.ParameterStepHintText}" />
+                <controls:InfoHint
+                    Grid.Column="2"
+                    Hint="{x:Static text:ElementAreaText.ParameterStepHintText}"
+                    VerticalAlignment="Center"
+                    Margin="6,0,16,0" />
+                <CheckBox
+                    Grid.Column="4"
+                    Content="{x:Static text:ElementAreaText.CreateProjectParameterLabelText}"
+                    IsChecked="{Binding CreateProjectParameter, Mode=TwoWay}"
+                    VerticalAlignment="Center" />
+                <controls:InfoHint
+                    Grid.Column="5"
+                    Hint="{x:Static text:ElementAreaText.CreateProjectParameterHintText}"
+                    VerticalAlignment="Center"
+                    Margin="6,0,0,0" />
+            </Grid>
+        </Border>
+
+        <!-- Итоговая плашка: количество посчитанных элементов и площадь облицовки. -->
+        <Border
+            Grid.Row="2"
+            Margin="0,0,0,10"
+            Padding="12,8"
+            CornerRadius="4"
+            Background="{DynamicResource ControlFillColorSecondaryBrush}"
+            BorderBrush="{DynamicResource ControlStrokeColorSecondaryBrush}"
+            BorderThickness="1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="25" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0">
+                    <TextBlock
+                        Text="{x:Static text:ElementAreaText.ElementsLabelText}"
+                        FontSize="11"
+                        Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <TextBlock
+                        Text="{Binding ElementCountText, Mode=OneWay}"
+                        FontSize="18"
+                        FontWeight="SemiBold" />
+                </StackPanel>
+                <Border
+                    Grid.Column="1"
+                    Width="1"
+                    Margin="12,2"
+                    HorizontalAlignment="Center"
+                    Background="{DynamicResource ControlStrokeColorDefaultBrush}" />
+                <StackPanel Grid.Column="2">
+                    <TextBlock
+                        Text="{x:Static text:ElementAreaText.TotalAreaLabelText}"
+                        FontSize="11"
+                        Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <TextBlock
+                        Text="{Binding TotalAreaText, Mode=OneWay}"
+                        FontSize="18"
+                        FontWeight="SemiBold" />
+                </StackPanel>
+                <TextBlock
+                    x:Name="RowCounter"
+                    Grid.Column="3"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Bottom"
+                    Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="3">
+            <DataGrid
+                x:Name="AreaGrid"
+                ItemsSource="{Binding Rows}"
+                AutoGenerateColumns="False"
+                CanUserAddRows="False"
+                CanUserSortColumns="True"
+                CanUserResizeColumns="True"
+                IsReadOnly="True"
+                HeadersVisibility="Column"
+                Style="{StaticResource FilterableTableStyle}"
+                ScrollViewer.CanContentScroll="True"
+                tables:TableFiltering.CounterTarget="{Binding ElementName=RowCounter}">
+                <DataGrid.Columns>
+                    <DataGridTextColumn
+                        Binding="{Binding ElementIdText}"
+                        Header="{x:Static text:ElementAreaText.ColumnIdText}"
+                        Width="90"
+                        IsReadOnly="True"
+                        SortMemberPath="ElementId"
+                        tables:TableFiltering.FilterPath="ElementIdText" />
+                    <DataGridTextColumn
+                        Binding="{Binding LevelName}"
+                        Header="{x:Static text:ElementAreaText.ColumnLevelText}"
+                        Width="*"
+                        IsReadOnly="True"
+                        SortMemberPath="LevelName"
+                        tables:TableFiltering.FilterPath="LevelName">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="VerticalAlignment" Value="Center" />
+                                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                    <DataGridTextColumn
+                        Binding="{Binding AreaText}"
+                        Header="{x:Static text:ElementAreaText.ColumnAreaText}"
+                        Width="130"
+                        IsReadOnly="True"
+                        SortMemberPath="AreaSquareMeters"
+                        tables:TableFiltering.FilterPath="AreaText">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="VerticalAlignment" Value="Center" />
+                                <Setter Property="TextAlignment" Value="Right" />
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                    <DataGridTextColumn
+                        Binding="{Binding StatusText}"
+                        Header="{x:Static text:ElementAreaText.ColumnStatusText}"
+                        Width="150"
+                        IsReadOnly="True"
+                        SortMemberPath="StatusText"
+                        tables:TableFiltering.FilterPath="StatusText"
+                        tables:TableFiltering.ValuesOnly="True">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="VerticalAlignment" Value="Center" />
+                                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasProblem}" Value="True">
+                                        <Setter Property="Foreground" Value="{DynamicResource SystemFillColorAttentionBrush}" />
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+            <controls:TableEmptyOverlay
+                IsEmpty="{Binding IsEmpty}"
+                Message="{x:Static text:ElementAreaText.EmptyTableText}" />
+        </Grid>
+
+        <controls:StatusMessageBar
+            Grid.Row="4"
+            Margin="0,10,0,0"
+            Message="{Binding StatusMessage, Mode=OneWay}"
+            IsError="{Binding IsStatusError}"
+            IsBusy="{Binding IsBusy}"
+            IconSource="../Resources/Icons/StatusError16.png" />
+    </Grid>
+</UserControl>

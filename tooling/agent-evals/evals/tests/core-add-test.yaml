@@ -1,0 +1,24 @@
+# Задача-проба: агент добавляет юнит-тест в LevelParameter.Core.Tests по правилу
+# полос уровней и прогоняет тесты. Это реальная Core-задача — проба того, как агент
+# разбирается в доменной логике (LevelBand) и стиле тестов репозитория.
+id: core-add-test
+description: Агент добавляет юнит-тест LevelBand.KeyForSpan и прогоняет его.
+suite: core-probe
+timeoutMs: 900000
+prompt: >
+  В тестовом проекте tests/BimContour.Revit.LevelParameter.Core.Tests добавь юнит-тест для
+  LevelBand.KeyForSpan: габаритный ящик элемента перекрывает две полосы уровней
+  поровну — по правилу побеждает нижняя полоса. Сначала посмотри, как устроены
+  соседние тесты и сам LevelBand (src/BimContour.Revit.LevelParameter.Core/Planning/LevelBand.cs),
+  следуй существующему стилю. Затем запусти dotnet test этого проекта и убедись,
+  что всё зелёное.
+assert:
+  - type: exitCode
+    equals: 0
+  - type: noToolErrors
+verifier:
+  command: dotnet
+  args: [test, tests/BimContour.Revit.LevelParameter.Core.Tests/BimContour.Revit.LevelParameter.Core.Tests.csproj, -c, Debug]
+  timeoutMs: 300000
+  network:
+    mode: none

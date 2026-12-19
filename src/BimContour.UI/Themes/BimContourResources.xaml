@@ -1,0 +1,63 @@
+<ResourceDictionary
+    x:Class="BimContour.UI.Themes.BimContourResources"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:state="clr-namespace:BimContour.UI.State;assembly=BimContour.UI.Core">
+    <ResourceDictionary.MergedDictionaries>
+        <ui:ControlsDictionary/>
+        <ResourceDictionary Source="DesignTokens.g.xaml"/>
+    </ResourceDictionary.MergedDictionaries>
+
+    <Style x:Key="BimContourSelectableTextStyle" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="IsReadOnly" Value="True"/>
+        <Setter Property="IsReadOnlyCaretVisible" Value="True"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Foreground" Value="{DynamicResource BimContourTextPrimaryBrush}"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="ToolTip" Value="Выделите сообщение, чтобы скопировать его"/>
+    </Style>
+
+    <Style x:Key="BimContourStatusFrameStyle" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource BimContourStatusInfoBackgroundBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BimContourStrokeCardBrush}"/>
+        <Setter Property="BorderThickness" Value="{StaticResource BimContourBorderThin}"/>
+        <Setter Property="CornerRadius" Value="{StaticResource BimContourCardCornerRadius}"/>
+        <Setter Property="Visibility" Value="Visible"/>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding State}" Value="{x:Static state:StatusKind.Error}">
+                <Setter Property="Background" Value="{DynamicResource BimContourStatusErrorBackgroundBrush}"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding State}" Value="{x:Static state:StatusKind.Empty}">
+                <Setter Property="Visibility" Value="Hidden"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="BimContourStatusAccentStyle" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource BimContourAccentBrush}"/>
+        <Setter Property="CornerRadius" Value="{StaticResource BimContourAccentLeftCornerRadius}"/>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding State}" Value="{x:Static state:StatusKind.Error}">
+                <Setter Property="Background" Value="{DynamicResource BimContourStatusErrorAccentBrush}"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Step cards mirror the established StepBlockStyle metrics: 2px card stroke, 4px radius,
+         12px padding and a 12px gap below each card. -->
+    <Style x:Key="BimContourStepCardStyle" TargetType="Border">
+        <Setter Property="BorderBrush" Value="{DynamicResource BimContourStrokeCardBrush}"/>
+        <Setter Property="BorderThickness" Value="{StaticResource BimContourCardBorder}"/>
+        <Setter Property="CornerRadius" Value="{StaticResource BimContourCardCornerRadius}"/>
+        <Setter Property="Padding" Value="{StaticResource BimContourCardPadding}"/>
+        <Setter Property="Margin" Value="{StaticResource BimContourStepGap}"/>
+    </Style>
+
+    <Style x:Key="BimContourStepHeaderStyle" TargetType="StackPanel">
+        <Setter Property="Orientation" Value="Horizontal"/>
+        <Setter Property="Margin" Value="{StaticResource BimContourHeaderGap}"/>
+    </Style>
+</ResourceDictionary>

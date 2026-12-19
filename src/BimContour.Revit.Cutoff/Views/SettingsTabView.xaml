@@ -1,0 +1,384 @@
+<UserControl
+    x:Class="BimContour.Revit.Cutoff.Views.SettingsTabView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:viewModel="clr-namespace:BimContour.Revit.Cutoff.ViewModels"
+    xmlns:controls="http://bimcontour.ru/revit/ui/controls"
+    mc:Ignorable="d"
+    d:DataContext="{d:DesignInstance viewModel:SettingsTabViewModel}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <controls:UiResources />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- The whole tab scrolls: the cards are one column, so a horizontal scrollbar would fight
+             the field widths. Only working labels and short hints are here; the tab must be
+             readable without opening the instruction. -->
+        <ScrollViewer
+            Grid.Row="0"
+            VerticalScrollBarVisibility="Auto"
+            HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+
+                <!-- Рабочие наборы: имена общие для объёмов и отсечек. -->
+                <Border Style="{StaticResource StepBlockStyle}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <TextBlock
+                                Text="Рабочие наборы"
+                                FontWeight="Bold"
+                                VerticalAlignment="Center"
+                                Margin="0,0,6,0" />
+                            <controls:InfoHint Hint="Наборы, в которые плагин кладёт созданные объёмы и отсечки. Отсутствующие наборы создаются при выполнении шага; имена общие для всех документов." />
+                        </StackPanel>
+
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="260" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="Объёмы помещений:" VerticalAlignment="Center" />
+                                <controls:InfoHint
+                                    Margin="6,0,0,0"
+                                    Hint="Рабочий набор 3D-объёмов (DirectShape, «Обобщённые модели»); по умолчанию «Обьемы_Помещений»." />
+                            </StackPanel>
+                            <TextBox
+                                Grid.Column="1"
+                                Width="320"
+                                VerticalContentAlignment="Center"
+                                Text="{Binding RoomVolumesWorksetText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </Grid>
+
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="260" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="Отсечки:" VerticalAlignment="Center" />
+                                <controls:InfoHint
+                                    Margin="6,0,0,0"
+                                    Hint="Рабочий набор внутренней и внешней отсечек (каркас несущий); по умолчанию «KS_Отсечки»." />
+                            </StackPanel>
+                            <TextBox
+                                Grid.Column="1"
+                                Width="320"
+                                VerticalContentAlignment="Center"
+                                Text="{Binding CutoffsWorksetText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </Grid>
+
+                        <StackPanel Orientation="Horizontal">
+                            <CheckBox
+                                Content="Включать режим совместной работы, если модель не в нём"
+                                VerticalContentAlignment="Center"
+                                IsChecked="{Binding EnableWorksharingIfNeeded, Mode=TwoWay}" />
+                            <controls:InfoHint
+                                Margin="6,0,0,0"
+                                Hint="Плагин включит режим сам, если модель не в нём; включение необратимо. Если выключено: шаг объёмов работает с предупреждением, шаги отсечек падают с ошибкой." />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Шаги 1–2: высоты помещений и их 3D-объёмы. -->
+                <Border Style="{StaticResource StepBlockStyle}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <TextBlock
+                                Text="Шаги 1–2. Помещения"
+                                FontWeight="Bold"
+                                VerticalAlignment="Center"
+                                Margin="0,0,6,0" />
+                            <controls:InfoHint Hint="Высоты помещений до низа перекрытия (шаг 1) и их 3D-объёмы (шаг 2). Допуск и набор читаются при запуске шага; после правки нажмите «Сохранить настройки»." />
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <CheckBox
+                                Content="Только надземные помещения"
+                                VerticalContentAlignment="Center"
+                                IsChecked="{Binding RoomAboveGroundOnly, Mode=TwoWay}" />
+                            <controls:InfoHint
+                                Margin="6,0,0,0"
+                                Hint="Действует на шаги 1–2 (высоты и 3D-объёмы). По умолчанию выключено — обрабатываются все размещённые помещения; внутренняя отсечка всегда берёт только объёмы выше нуля." />
+                        </StackPanel>
+
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="260" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="Допуск верха, мм:" VerticalAlignment="Center" />
+                                <controls:InfoHint
+                                    Margin="6,0,0,0"
+                                    Hint="Разброс отметок низа перекрытия над помещением больше допуска — берётся самая низкая плита, иначе среднее. От 1 до 500 мм, по умолчанию 10." />
+                            </StackPanel>
+                            <TextBox
+                                Grid.Column="1"
+                                Width="100"
+                                VerticalContentAlignment="Center"
+                                Text="{Binding RoomUndersideToleranceText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </Grid>
+
+                        <StackPanel Orientation="Horizontal">
+                            <CheckBox
+                                Content="Пересоздавать существующие объёмы помещений"
+                                VerticalContentAlignment="Center"
+                                IsChecked="{Binding RoomReplaceVolumes, Mode=TwoWay}" />
+                            <controls:InfoHint
+                                Margin="6,0,0,0"
+                                Hint="Объёмы плагина пересоздаются: прежний удаляется после успешного создания нового. Объёмы помещения от других плагинов (с «RoomId=» в комментарии) не трогаются. По умолчанию включено." />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Шаг 3: внутренняя отсечка по граням объёмов помещений. -->
+                <Border Style="{StaticResource StepBlockStyle}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <TextBlock
+                                Text="Шаг 3. Внутренняя отсечка"
+                                FontWeight="Bold"
+                                VerticalAlignment="Center"
+                                Margin="0,0,6,0" />
+                            <controls:InfoHint Hint="Отсечка по вертикальным граням 3D-объёмов помещений. Профиль фиксирован: 50×50 мм (как в источнике); настраиваются допуски поиска стены и опоры, исключаемые помещения." />
+                        </StackPanel>
+
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="260" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="Допуск стен, мм:" VerticalAlignment="Center" />
+                                <controls:InfoHint
+                                    Margin="6,0,0,0"
+                                    Hint="Насколько грань объёма может отстоять от оси витража или стены, чтобы считать их примыкающими. От 10 до 5000 мм, по умолчанию 600." />
+                            </StackPanel>
+                            <TextBox
+                                Grid.Column="1"
+                                Width="100"
+                                VerticalContentAlignment="Center"
+                                Text="{Binding InternalWallToleranceText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </Grid>
+
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="260" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="Допуск опоры, мм:" VerticalAlignment="Center" />
+                                <controls:InfoHint
+                                    Margin="6,0,0,0"
+                                    Hint="Допуск поиска глухой стены или колонны, в которую упирается вертикальный отрезок отсечки. От 10 до 5000 мм, по умолчанию 100." />
+                            </StackPanel>
+                            <TextBox
+                                Grid.Column="1"
+                                Width="100"
+                                VerticalContentAlignment="Center"
+                                Text="{Binding InternalSupportToleranceText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </Grid>
+
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="320" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="Исключаемые помещения (части имён через ;):" VerticalAlignment="Center" />
+                                <controls:InfoHint
+                                    Margin="6,0,0,0"
+                                    Hint="Объёмы этих помещений не участвуют во внутренней отсечке; без учёта регистра. По умолчанию «эксплуатируемая кровля; террас»." />
+                            </StackPanel>
+                            <TextBox
+                                Grid.Column="1"
+                                Width="320"
+                                VerticalContentAlignment="Center"
+                                Text="{Binding InternalExcludeRoomNamesText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </Grid>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <CheckBox
+                                Content="Только горизонтальные отрезки"
+                                VerticalContentAlignment="Center"
+                                IsChecked="{Binding InternalHorizontalOnly, Mode=TwoWay}" />
+                            <controls:InfoHint
+                                Margin="6,0,0,0"
+                                Hint="По фасаду строятся только нижний и верхний отрезки этажа. Вертикальные отрезки на примыканиях фасада к внутренним стенам, простенкам и колоннам не строятся (они идут внутри помещений). По умолчанию включено." />
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <CheckBox
+                                Content="Только наружные фасады"
+                                VerticalContentAlignment="Center"
+                                IsChecked="{Binding InternalExteriorFacadesOnly, Mode=TwoWay}" />
+                            <controls:InfoHint
+                                Margin="6,0,0,0"
+                                Hint="Фасадами считаются только стены/витражи, у которых помещения есть лишь с одной стороны. Внутренние витражи и перегородки (помещения с обеих сторон) отсечек не дают. По умолчанию включено." />
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <CheckBox
+                                Content="Пересоздавать существующую внутреннюю отсечку"
+                                VerticalContentAlignment="Center"
+                                IsChecked="{Binding InternalReplaceExisting, Mode=TwoWay}" />
+                            <controls:InfoHint
+                                Margin="6,0,0,0"
+                                Hint="Перед построением удаляются прежние внутренние отсечки плагина: при полном прогоне — все свои, при фильтре этажей — только по их помещениям. По умолчанию включено." />
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal">
+                            <CheckBox
+                                Content="Убирать дубли межэтажных рёбер объёмов"
+                                VerticalContentAlignment="Center"
+                                IsChecked="{Binding InternalDeduplicateInterstory, Mode=TwoWay}" />
+                            <controls:InfoHint
+                                Margin="6,0,0,0"
+                                Hint="Верх нижнего помещения и низ верхнего на одной плите дают один узел отсечки — нижняя копия не строится. Для этого этаж обрабатывается вместе с предыдущим. По умолчанию включено." />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Шаг 4: внешняя отсечка по контуру (периметру) витражей. -->
+                <Border Style="{StaticResource StepBlockStyle}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <TextBlock
+                                Text="Шаг 4. Внешняя отсечка"
+                                FontWeight="Bold"
+                                VerticalAlignment="Center"
+                                Margin="0,0,6,0" />
+                            <controls:InfoHint Hint="Отсечка строится по замкнутому контуру витражей: низ, верх и вертикальные торцы. Контур смещается наружу от здания — отсечка стоит с внешней стороны. Профиль фиксирован: 30×30 мм." />
+                        </StackPanel>
+
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="260" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="Связь (часть имени):" VerticalAlignment="Center" />
+                                <controls:InfoHint
+                                    Margin="6,0,0,0"
+                                    Hint="Часть имени связи с фасадной моделью, из которой берутся витражи; задаётся здесь, в карточке шага 5 показывается только для чтения. Пусто — единственная подходящая связь; если витражей в связях нет — текущий документ." />
+                            </StackPanel>
+                            <TextBox
+                                Grid.Column="1"
+                                Width="320"
+                                VerticalContentAlignment="Center"
+                                Text="{Binding FacadeLinkNameText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </Grid>
+
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="260" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="Исключаемые комментарии фасада:" VerticalAlignment="Center" />
+                                <controls:InfoHint
+                                    Margin="6,0,0,0"
+                                    Hint="Если параметр «Комментарии» витража равен одному из значений (через «;»/«,»), отсечка по нему не строится — ни внутренняя, ни внешняя. По умолчанию Ограждение_Витраж." />
+                            </StackPanel>
+                            <TextBox
+                                Grid.Column="1"
+                                Width="260"
+                                VerticalContentAlignment="Center"
+                                Text="{Binding ExcludeFacadeCommentsText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </Grid>
+
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="260" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="Код фасада:" VerticalAlignment="Center" />
+                                <controls:InfoHint
+                                    Margin="6,0,0,0"
+                                    Hint="Витраж — элемент, у типа которого «Код по классификатору» содержит этот код. Проверка по вхождению: 11.01.01 подойдёт и для 11.01.01.01. Несколько кодов — через «;». По умолчанию 11.01.01." />
+                            </StackPanel>
+                            <TextBox
+                                Grid.Column="1"
+                                Width="160"
+                                VerticalContentAlignment="Center"
+                                Text="{Binding FacadeCodeText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </Grid>
+
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="260" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="Отступ наружу, мм:" VerticalAlignment="Center" />
+                                <controls:InfoHint
+                                    Margin="6,0,0,0"
+                                    Hint="Зазор между внешней гранью витража и гранью профиля. Ось смещается наружу на этот зазор плюс половина профиля; для стены — ещё и на половину её толщины. По умолчанию 20 мм." />
+                            </StackPanel>
+                            <TextBox
+                                Grid.Column="1"
+                                Width="120"
+                                VerticalContentAlignment="Center"
+                                Text="{Binding ExternalOutsideOffsetText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </Grid>
+
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="260" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="Отступ внутрь, мм:" VerticalAlignment="Center" />
+                                <controls:InfoHint
+                                    Margin="6,0,0,0"
+                                    Hint="Насколько нижняя линия поднимается над низом витража, а верхняя опускается под верх. У соседних по высоте витражей общая грань: без отступа их отсечки встают друг в друга. По умолчанию 50 мм." />
+                            </StackPanel>
+                            <TextBox
+                                Grid.Column="1"
+                                Width="120"
+                                VerticalContentAlignment="Center"
+                                Text="{Binding ExternalInsideOffsetText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </Grid>
+
+                        <StackPanel Orientation="Horizontal">
+                            <CheckBox
+                                Content="Пересоздавать существующую внешнюю отсечку"
+                                VerticalContentAlignment="Center"
+                                IsChecked="{Binding ExternalReplaceExisting, Mode=TwoWay}" />
+                            <controls:InfoHint
+                                Margin="6,0,0,0"
+                                Hint="Перед построением удаляются прежние внешние отсечки плагина: при полном прогоне — все свои, при фильтре этажей — только по их витражам-источникам. Внутренняя отсечка при этом не удаляется. По умолчанию включено." />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                    <Button
+                        Content="Сохранить настройки"
+                        Command="{Binding SaveCommand}"
+                        Padding="14,6" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+
+        <controls:StatusMessageBar
+            Grid.Row="1"
+            Margin="0,10,0,0"
+            Message="{Binding StatusMessage, Mode=OneWay}"
+            IsError="{Binding IsStatusError}"
+            IconSource="../Resources/Icons/StatusError16.png" />
+    </Grid>
+</UserControl>

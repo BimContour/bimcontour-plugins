@@ -1,0 +1,116 @@
+<UserControl
+    x:Class="BimContour.Revit.StubCode.Views.SetupTabView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:viewModel="clr-namespace:BimContour.Revit.StubCode.ViewModels"
+    xmlns:controls="http://bimcontour.ru/revit/ui/controls"
+    mc:Ignorable="d"
+    d:DataContext="{d:DesignInstance viewModel:SetupTabViewModel}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <controls:UiResources />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+                <!-- Код-заглушка: куда и какой код пишется. -->
+                <Border Style="{StaticResource StepBlockStyle}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <TextBlock
+                                Text="Код-заглушка"
+                                FontWeight="Bold"
+                                VerticalAlignment="Center"
+                                Margin="0,0,6,0" />
+                            <controls:InfoHint Hint="Код записывается в текстовый параметр типа: в модели выделяют элементы, которые не отображаются в 3D виде, а код проставляется их типоразмерам." />
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                            <TextBlock
+                                Text="Параметр кода:"
+                                VerticalAlignment="Center"
+                                Margin="0,0,6,0" />
+                            <controls:InfoHint Hint="Текстовый параметр типа, по умолчанию «Код по классификатору». Элементы, у типа которых такого параметра нет, пропускаются." />
+                        </StackPanel>
+                        <TextBox
+                            Width="320"
+                            HorizontalAlignment="Left"
+                            Margin="0,0,0,10"
+                            Text="{Binding CodeParameterName, UpdateSourceTrigger=PropertyChanged}" />
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                            <TextBlock
+                                Text="Код-заглушка:"
+                                VerticalAlignment="Center"
+                                Margin="0,0,6,0" />
+                            <controls:InfoHint Hint="Код, который записывается пустым элементам. По умолчанию 999 — «не классифицировано»." />
+                        </StackPanel>
+                        <TextBox
+                            Width="120"
+                            HorizontalAlignment="Left"
+                            Margin="0,0,0,10"
+                            Text="{Binding StubCode, UpdateSourceTrigger=PropertyChanged}" />
+
+                        <StackPanel Orientation="Horizontal">
+                            <CheckBox
+                                Content="Перезаписывать заполненный код"
+                                VerticalAlignment="Center"
+                                IsChecked="{Binding OverwriteExisting, Mode=TwoWay}" />
+                            <controls:InfoHint Hint="Выключено — код пишется только в пустой параметр типа. Включено — непустой код типа тоже заменяется кодом-заглушкой." />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Правило отбора: что считается элементом, невидимым в 3D. -->
+                <Border Style="{StaticResource StepBlockStyle}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <TextBlock
+                                Text="Какие элементы обрабатываются"
+                                FontWeight="Bold"
+                                VerticalAlignment="Center"
+                                Margin="0,0,6,0" />
+                            <controls:InfoHint Hint="Плагин только читает модель: «Проверить» показывает предпросмотр, «Записать код» меняет параметры одним действием, которое отменяется по Ctrl+Z." />
+                        </StackPanel>
+                        <TextBlock
+                            TextWrapping="Wrap"
+                            Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                            Text="Плагин отбирает элементы, которые нельзя показать в 3D виде: элементы только для 2D вида (аннотации, узлы, детали) и элементы без габаритов в модели (например, пустые панели витража) — к ним нельзя перейти и приблизиться. Код записывается в типоразмер, поэтому 999 получают все экземпляры такого типа. Элементы без типа и элементы, у типа которых нет параметра кода, пропускаются — их число есть в сводке." />
+                    </StackPanel>
+                </Border>
+
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                    <Button
+                        Content="Проверить"
+                        Command="{Binding FindCommand}"
+                        Padding="14,6"
+                        Margin="0,0,10,0" />
+                    <Button
+                        Content="Записать код"
+                        Command="{Binding WriteCommand}"
+                        Padding="14,6" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Статус: ошибки настроек, итоги проверки и записи. -->
+        <controls:StatusMessageBar
+            Grid.Row="1"
+            Margin="0,12,0,0"
+            Message="{Binding StatusMessage, Mode=OneWay}"
+            IsError="{Binding IsStatusError}"
+            IsBusy="{Binding IsBusy}"
+            IconSource="../Resources/Icons/StatusError16.png" />
+    </Grid>
+</UserControl>

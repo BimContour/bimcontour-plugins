@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>netstandard2.0</TargetFramework>
+        <LangVersion>latest</LangVersion>
+        <Nullable>enable</Nullable>
+        <RootNamespace>BimContour.Revit.ModelComparer.Core</RootNamespace>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <!-- Reading the KS table («Таблица по заполнению BIM-модели») shipped as an .xlsx workbook.
+             A private dependency of the module: sealed into the module DLL in Release. -->
+        <PackageReference Include="DocumentFormat.OpenXml"/>
+    </ItemGroup>
+
+</Project>

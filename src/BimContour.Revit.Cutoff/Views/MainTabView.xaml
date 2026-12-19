@@ -1,0 +1,222 @@
+<UserControl
+    x:Class="BimContour.Revit.Cutoff.Views.MainTabView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:viewModel="clr-namespace:BimContour.Revit.Cutoff.ViewModels"
+    xmlns:tables="http://bimcontour.ru/revit/ui/tables"
+    xmlns:controls="http://bimcontour.ru/revit/ui/controls"
+    mc:Ignorable="d"
+    d:DataContext="{d:DesignInstance viewModel:MainTabViewModel}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <controls:UiResources />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+                <!-- Шаг 1: высоты помещений. -->
+                <Border Style="{StaticResource StepBlockStyle}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <TextBlock
+                                Text="Шаг 1. Высоты помещений"
+                                FontWeight="Bold"
+                                VerticalAlignment="Center"
+                                Margin="0,0,6,0" />
+                            <controls:InfoHint Hint="Верх помещения поднимается до фактического низа ближайшего перекрытия: до 12 лучей вверх (центр и контур), допуск 10 мм, правило преобладающей отметки этажа. Документ не сохраняется." />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Button
+                                Content="Проверить высоты"
+                                Command="{Binding CheckHeightsCommand}"
+                                Padding="14,6"
+                                Margin="0,0,10,0" />
+                            <Button
+                                Content="Поднять высоту до перекрытия"
+                                Command="{Binding RaiseHeightsCommand}"
+                                Padding="14,6" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Шаг 2: 3D-объёмы помещений. -->
+                <Border Style="{StaticResource StepBlockStyle}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <TextBlock
+                                Text="Шаг 2. 3D-объёмы помещений"
+                                FontWeight="Bold"
+                                VerticalAlignment="Center"
+                                Margin="0,0,6,0" />
+                            <controls:InfoHint Hint="Объём строится по контуру помещения (обобщённая модель) и кладётся в рабочий набор из настроек; повторный запуск пересоздаёт объёмы плагина, чужие объёмы с RoomId не трогаются." />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Button
+                                Content="Создать 3D-объёмы"
+                                Command="{Binding CreateVolumesCommand}"
+                                Padding="14,6" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Шаг 3: единственный выбор этажей — для всех шагов. -->
+                <Border Style="{StaticResource StepBlockStyle}">
+                    <Grid DataContext="{Binding LevelSelection}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+                            <TextBlock
+                                Text="Шаг 3. Этажи для обработки"
+                                FontWeight="Bold"
+                                VerticalAlignment="Center"
+                                Margin="0,0,6,0" />
+                            <controls:InfoHint Hint="Единственная таблица этажей: выбор ограничивает все шаги, включая высоты, 3D-объёмы и обе отсечки. Ничего не отмечено — обрабатываются все этажи. Для внутренней отсечки уровень берётся у помещения объёма, для внешней — уровень, на котором стоит витраж." />
+                        </StackPanel>
+
+                        <TextBlock
+                            Grid.Row="1"
+                            Text="Отметьте этажи для обработки (ничего не отмечено — все этажи):"
+                            Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                            Margin="0,0,0,4" />
+
+                        <DataGrid
+                            x:Name="LevelsGrid"
+                            Grid.Row="2"
+                            MinHeight="180"
+                            MaxHeight="360"
+                            ItemsSource="{Binding Levels}"
+                            AutoGenerateColumns="False"
+                            CanUserAddRows="False"
+                            CanUserSortColumns="True"
+                            CanUserResizeColumns="True"
+                            HeadersVisibility="Column"
+                            Style="{StaticResource FilterableTableStyle}"
+                            tables:TableFiltering.CounterTarget="{Binding ElementName=LevelsCounter}"
+                            PreviewMouseLeftButtonDown="OnLevelsGridPreviewMouseLeftButtonDown">
+                            <DataGrid.Columns>
+                                <!-- Мастер-чекбокс в заголовке: отметить/снять все этажи. -->
+                                <DataGridTemplateColumn Width="40" CanUserSort="False">
+                                    <DataGridTemplateColumn.HeaderTemplate>
+                                        <DataTemplate>
+                                            <CheckBox
+                                                IsChecked="{Binding DataContext.IsAllSelected, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}, Mode=TwoWay}"
+                                                IsThreeState="True"
+                                                ToolTip="Отметить / снять все этажи"
+                                                Style="{StaticResource TableHeaderCheckBoxStyle}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.HeaderTemplate>
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <CheckBox
+                                                IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                ToolTip="Обрабатывать этот этаж"
+                                                Style="{StaticResource TableCellCheckBoxStyle}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <!-- Текстовые колонки только для чтения: Binding должен оставаться OneWay, иначе
+                                     WPF бросает «TwoWay binding cannot work on the read-only property» при
+                                     попытке редактирования ячейки. -->
+                                <DataGridTextColumn
+                                    Binding="{Binding Name, Mode=OneWay}"
+                                    Header="Уровень"
+                                    Width="1*"
+                                    IsReadOnly="True"
+                                    tables:TableFiltering.FilterPath="Name"
+                                    tables:TableFiltering.ValuesOnly="True" />
+                                <DataGridTextColumn
+                                    Binding="{Binding ElevationText, Mode=OneWay}"
+                                    SortMemberPath="ElevationMm"
+                                    Header="Отметка, мм"
+                                    Width="140"
+                                    IsReadOnly="True"
+                                    tables:TableFiltering.FilterPath="ElevationText" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <TextBlock
+                            x:Name="LevelsCounter"
+                            Grid.Row="3"
+                            HorizontalAlignment="Right"
+                            Margin="0,4,0,0"
+                            Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    </Grid>
+                </Border>
+
+                <!-- Шаг 4. Внутренняя отсечка -->
+                <Border Style="{StaticResource StepBlockStyle}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <TextBlock
+                                Text="Шаг 4. Внутренняя отсечка"
+                                FontWeight="Bold"
+                                VerticalAlignment="Center"
+                                Margin="0,0,6,0" />
+                            <controls:InfoHint Hint="Строится по граням 3D-объёмов помещений (шаг 2), прижатым к витражу. Нужны объёмы и рабочий набор отсечек; допуски и профиль — на вкладке «Настройки»." />
+                        </StackPanel>
+
+                        <TextBlock
+                            Text="{Binding InternalSettingsText}"
+                            Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                            TextWrapping="Wrap"
+                            Margin="0,0,0,10" />
+
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="Проверить" Command="{Binding AuditInternalCommand}" Padding="14,6" Margin="0,0,10,0" />
+                            <Button Content="Построить" Command="{Binding BuildInternalCommand}" Padding="14,6" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Шаг 5. Внешняя отсечка -->
+                <Border Style="{StaticResource StepBlockStyle}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <TextBlock
+                                Text="Шаг 5. Внешняя отсечка"
+                                FontWeight="Bold"
+                                VerticalAlignment="Center"
+                                Margin="0,0,6,0" />
+                            <controls:InfoHint Hint="Строится по замкнутому контуру (периметру) витражей — элементов, у типа которых «Код по классификатору» содержит код фасада: низ, верх и вертикальные торцы. Контур смещается наружу от здания. Связь (часть имени), код фасада и отступ задаются на вкладке «Настройки»." />
+                        </StackPanel>
+
+                        <TextBlock
+                            Text="{Binding ExternalSettingsText}"
+                            Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                            TextWrapping="Wrap"
+                            Margin="0,0,0,10" />
+
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="Проверить" Command="{Binding AuditExternalCommand}" Padding="14,6" Margin="0,0,10,0" />
+                            <Button Content="Построить" Command="{Binding BuildExternalCommand}" Padding="14,6" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <controls:StatusMessageBar
+            Grid.Row="1"
+            Margin="0,10,0,0"
+            Message="{Binding StatusMessage, Mode=OneWay}"
+            IsError="{Binding IsStatusError}"
+            IsBusy="{Binding IsBusy}"
+            IconSource="../Resources/Icons/StatusError16.png" />
+    </Grid>
+</UserControl>

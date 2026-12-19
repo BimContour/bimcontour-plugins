@@ -1,0 +1,107 @@
+@page "/"
+@inject IJSRuntime JS
+
+<PageTitle>BimContour.Web Gallery</PageTitle>
+
+<div class="gallery @(isWide ? "gallery--wide" : "gallery--narrow")">
+    <div class="gallery__toolbar">
+        <FluentButton OnClick="SetLightThemeAsync">Светлая</FluentButton>
+        <FluentButton OnClick="SetDarkThemeAsync">Тёмная</FluentButton>
+        <span class="gallery__spacer"></span>
+        <FluentButton OnClick="SetNarrowAsync">Узкое окно</FluentButton>
+        <FluentButton OnClick="SetWideAsync">Широкое окно</FluentButton>
+    </div>
+
+    <h1 class="gallery__title">Галерея компонентов</h1>
+    <p class="section-lead">
+        Состояния normal / error / busy / empty, светлая и тёмная темы, узкая и широкая ширина.
+        Компоненты используют headless-состояние из BimContour.UI.Core и CSS-токены из общего JSON.
+    </p>
+
+    <section aria-labelledby="status-heading">
+        <h2 id="status-heading">StatusBanner</h2>
+        <p class="section-lead">Уведомление-карточка с цветным рельсом, значком ошибки или индикатором занятости.</p>
+        <div class="state-grid">
+            <article class="state-card">
+                <span class="state-label">normal</span>
+                <StatusBanner Message="Готово: обработано 12 элементов." />
+            </article>
+            <article class="state-card">
+                <span class="state-label">error</span>
+                <StatusBanner Message="Ошибка: не удалось записать параметр." IsError="true" />
+            </article>
+            <article class="state-card">
+                <span class="state-label">busy</span>
+                <StatusBanner Message="Идёт расчёт…" IsBusy="true" />
+            </article>
+            <article class="state-card">
+                <span class="state-label">empty</span>
+                <StatusBanner Message="" />
+                <p class="state-note">Баннер скрыт: сообщения нет, операция не выполняется.</p>
+            </article>
+        </div>
+    </section>
+
+    <section aria-labelledby="step-heading">
+        <h2 id="step-heading">StepCard</h2>
+        <p class="section-lead">Карточка шага с заголовком и подсказкой.</p>
+        <div class="step-grid">
+            <StepCard
+                Title="Шаг 1. Проверка"
+                Hint="Проверяет выбранные элементы и показывает результат в таблице. Модель не изменяется.">
+                <p>Нажмите «Проверить», чтобы получить список элементов.</p>
+                <div class="button-row">
+                    <FluentButton OnClick="NoOpAsync">Проверить</FluentButton>
+                    <FluentButton OnClick="NoOpAsync">Сбросить</FluentButton>
+                </div>
+            </StepCard>
+            <StepCard
+                Title="Шаг 2. Применение"
+                Hint="Записывает подготовленные значения в модель одной транзакцией.">
+                <p>Кнопка ниже демонстрирует содержимое карточки.</p>
+                <div class="button-row">
+                    <FluentButton OnClick="NoOpAsync">Применить</FluentButton>
+                </div>
+            </StepCard>
+        </div>
+    </section>
+
+    <section aria-labelledby="empty-heading">
+        <h2 id="empty-heading">EmptyState</h2>
+        <p class="section-lead">Пустое состояние таблицы: подсказка по центру.</p>
+        <div class="empty-demo">
+            <EmptyState IsEmpty="true" Message="Строк нет: измените фильтры или запустите расчёт." />
+        </div>
+    </section>
+</div>
+
+@code {
+    private bool isWide = true;
+
+    private Task SetLightThemeAsync()
+    {
+        return JS.InvokeVoidAsync("bimContourTheme.set", "light").AsTask();
+    }
+
+    private Task SetDarkThemeAsync()
+    {
+        return JS.InvokeVoidAsync("bimContourTheme.set", "dark").AsTask();
+    }
+
+    private Task SetNarrowAsync()
+    {
+        isWide = false;
+        return Task.CompletedTask;
+    }
+
+    private Task SetWideAsync()
+    {
+        isWide = true;
+        return Task.CompletedTask;
+    }
+
+    private Task NoOpAsync()
+    {
+        return Task.CompletedTask;
+    }
+}

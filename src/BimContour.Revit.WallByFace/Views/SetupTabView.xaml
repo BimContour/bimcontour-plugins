@@ -1,0 +1,389 @@
+<UserControl
+    x:Class="BimContour.Revit.WallByFace.Views.SetupTabView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:viewModel="clr-namespace:BimContour.Revit.WallByFace.ViewModels"
+    xmlns:controls="http://bimcontour.ru/revit/ui/controls"
+    mc:Ignorable="d"
+    d:DataContext="{d:DesignInstance viewModel:SetupTabViewModel}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <controls:UiResources />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+
+                <!-- Шаг 1. Отбор элементов -->
+                <Border Style="{StaticResource StepBlockStyle}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <TextBlock
+                                Text="Шаг 1. Отбор элементов"
+                                FontWeight="Bold"
+                                VerticalAlignment="Center"
+                                Margin="0,0,6,0" />
+                            <controls:InfoHint Hint="{Binding Step1Hint}" />
+                        </StackPanel>
+
+                        <DockPanel Margin="0,0,0,4">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <TextBlock Text="Поиск категории" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                <TextBox
+                                    Width="260"
+                                    VerticalContentAlignment="Center"
+                                    ToolTip="Начните вводить название категории — список ниже покажет только подходящие."
+                                    Text="{Binding CategorySearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                            <TextBlock
+                                Text="Категории"
+                                VerticalAlignment="Center"
+                                Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        </DockPanel>
+                        <Border
+                            BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="4"
+                            Height="150"
+                            Margin="0,0,0,8">
+                            <ListBox
+                                ItemsSource="{Binding CategoriesView}"
+                                BorderThickness="0"
+                                ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="ListBoxItem">
+                                        <Setter Property="Padding" Value="0" />
+                                        <Setter Property="Margin" Value="0,1" />
+                                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <CheckBox
+                                            Content="{Binding DisplayName}"
+                                            IsChecked="{Binding IsSelected, Mode=TwoWay}" />
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Border>
+
+                        <DockPanel Margin="0,0,0,4">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <Button Content="Добавить правило" Command="{Binding AddRuleCommand}" Padding="10,3" Margin="0,0,8,0" />
+                                <Button Content="Удалить правило" Command="{Binding RemoveRuleCommand}" Padding="10,3" />
+                            </StackPanel>
+                            <TextBlock Text="Правила по параметрам" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        </DockPanel>
+
+                        <!-- Sorting is off on purpose: the rule rows are added by hand and reviewed in
+                             the order of entry, so a header click must not shuffle the user's rule set. -->
+                        <DataGrid
+                            x:Name="RulesGrid"
+                            ItemsSource="{Binding Rules}"
+                            SelectedItem="{Binding SelectedRule, Mode=TwoWay}"
+                            AutoGenerateColumns="False"
+                            CanUserAddRows="False"
+                            CanUserSortColumns="False"
+                            CanUserResizeColumns="True"
+                            HeadersVisibility="Column"
+                            Height="150">
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Header="Параметр" Width="260">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <ComboBox
+                                                IsEditable="True"
+                                                ItemsSource="{Binding DataContext.ParameterNames, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}"
+                                                Text="{Binding ParameterName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="Оператор" Width="150">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <ComboBox
+                                                ItemsSource="{Binding DataContext.OperatorChoices, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}"
+                                                DisplayMemberPath="Label"
+                                                SelectedItem="{Binding Operator, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn
+                                    Header="Значение"
+                                    Width="1*"
+                                    Binding="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Шаг 2. Что создавать -->
+                <Border Style="{StaticResource StepBlockStyle}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <TextBlock
+                                Text="{Binding Step2Title}"
+                                FontWeight="Bold"
+                                VerticalAlignment="Center"
+                                Margin="0,0,6,0" />
+                            <controls:InfoHint Hint="Целевая категория создаваемых элементов: стены — по граням или по кромкам (по трассе), профили — по кромкам исходных элементов." />
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <TextBlock Text="Что создавать" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <ComboBox
+                                Width="360"
+                                ItemsSource="{Binding Targets}"
+                                DisplayMemberPath="Label"
+                                SelectedItem="{Binding SelectedTarget, Mode=TwoWay}" />
+                        </StackPanel>
+
+                        <StackPanel
+                            Orientation="Horizontal"
+                            Margin="0,0,0,8"
+                            Visibility="{Binding IsWallsTarget, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <TextBlock Text="Основа стены" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <ComboBox
+                                Width="320"
+                                ItemsSource="{Binding WallBases}"
+                                DisplayMemberPath="Label"
+                                SelectedItem="{Binding SelectedWallBasis, Mode=TwoWay}" />
+                            <controls:InfoHint Hint="«По граням» — стена по грани элемента (масса-основа). «По кромкам» — обычная стена выбранного типа по трассе ограждения или кромкам элемента; высота и отметка берутся по габаритам элемента." />
+                        </StackPanel>
+
+                        <StackPanel
+                            Orientation="Horizontal"
+                            Margin="0,0,0,8"
+                            Visibility="{Binding ShowWallTypeControls, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <TextBlock Text="{Binding WallTypeLabel}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <ComboBox
+                                Width="320"
+                                ItemsSource="{Binding WallTypes}"
+                                DisplayMemberPath="Name"
+                                SelectedItem="{Binding SelectedWallType, Mode=TwoWay}" />
+                            <controls:InfoHint Hint="{Binding WallTypeHint}" />
+                            <TextBlock Text="Уровень" VerticalAlignment="Center" Margin="16,0,8,0" />
+                            <ComboBox
+                                Width="260"
+                                ItemsSource="{Binding Levels}"
+                                DisplayMemberPath="Name"
+                                SelectedItem="{Binding SelectedLevel, Mode=TwoWay}" />
+                        </StackPanel>
+
+                        <StackPanel
+                            Orientation="Horizontal"
+                            Margin="0,0,0,8"
+                            Visibility="{Binding IsWallEdgeBasis, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <TextBlock Text="Толщина профиля, мм" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <TextBox
+                                Width="60"
+                                VerticalContentAlignment="Center"
+                                ToolTip="Толщина создаваемого типа стены «Выступающий профиль», если в документе его ещё нет: сечение — эта толщина × высота исходного элемента."
+                                Text="{Binding EdgeWallThicknessText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+
+                        <StackPanel
+                            Orientation="Horizontal"
+                            Visibility="{Binding IsProfileTarget, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <TextBlock Text="{Binding ProfileTypeLabel}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <ComboBox
+                                Width="360"
+                                ItemsSource="{Binding ProfileTypes}"
+                                DisplayMemberPath="Name"
+                                SelectedItem="{Binding SelectedProfileType, Mode=TwoWay}" />
+                            <controls:InfoHint Hint="{Binding ProfileTypeHint}" />
+                        </StackPanel>
+
+                        <CheckBox
+                            Content="Удалить исходные элементы после постройки стен"
+                            IsChecked="{Binding DeleteSourceElements, Mode=TwoWay}"
+                            Visibility="{Binding ShowDeleteSource, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Шаг 3. Грани / Кромки -->
+                <Border
+                    Style="{StaticResource StepBlockStyle}"
+                    Visibility="{Binding ShowGeometryStep, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <TextBlock
+                                Text="{Binding Step3Title}"
+                                FontWeight="Bold"
+                                VerticalAlignment="Center"
+                                Margin="0,0,6,0" />
+                            <controls:InfoHint Hint="{Binding Step3Hint}" />
+                        </StackPanel>
+
+                        <StackPanel Visibility="{Binding ShowWallFaceControls, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                <TextBlock Text="Грань для построения" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <ComboBox
+                                    Width="360"
+                                    ItemsSource="{Binding FaceModes}"
+                                    DisplayMemberPath="Label"
+                                    SelectedItem="{Binding SelectedFaceMode, Mode=TwoWay}" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Макс. угол, °" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <TextBox
+                                    Width="60"
+                                    VerticalContentAlignment="Center"
+                                    IsEnabled="{Binding IsDirectionAngleEnabled}"
+                                    ToolTipService.ShowOnDisabled="True"
+                                    ToolTip="Допустимое отклонение нормали от выбранного направления, 0–89°. Действует только для направлений «Вниз»/«Вверх»."
+                                    Text="{Binding MaxAngleText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                <TextBlock Text="Мин. площадь, м²" VerticalAlignment="Center" Margin="16,0,8,0" />
+                                <TextBox
+                                    Width="60"
+                                    VerticalContentAlignment="Center"
+                                    ToolTip="Грани меньше этой площади не становятся стенами (закругления, торцы, кромки)."
+                                    Text="{Binding MinAreaText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <StackPanel
+                            Orientation="Horizontal"
+                            Visibility="{Binding ShowEdgeControls, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <TextBlock Text="Режим кромок" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <ComboBox
+                                Width="360"
+                                ItemsSource="{Binding EdgeModes}"
+                                DisplayMemberPath="Label"
+                                SelectedItem="{Binding SelectedEdgeMode, Mode=TwoWay}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Шаг 4. Параметры -->
+                <Border Style="{StaticResource StepBlockStyle}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <TextBlock
+                                Text="Шаг 4. Параметры"
+                                FontWeight="Bold"
+                                VerticalAlignment="Center"
+                                Margin="0,0,6,0" />
+                            <controls:InfoHint Hint="Значения выбранных параметров исходного элемента копируются в созданные элементы. Пустое имя справа — параметр созданного элемента с тем же именем; отсутствующие параметры пропускаются." />
+                        </StackPanel>
+
+                        <ItemsControl ItemsSource="{Binding ParameterMappings}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border
+                                        BorderBrush="{DynamicResource ControlStrokeColorSecondaryBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="4"
+                                        Padding="8"
+                                        Margin="0,0,0,6">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="12" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock
+                                                    Text="Параметр источника"
+                                                    FontSize="11"
+                                                    Margin="0,0,0,2"
+                                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                                <TextBox
+                                                    Padding="4,3"
+                                                    Text="{Binding SourceName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                            </StackPanel>
+
+                                            <StackPanel Grid.Column="2">
+                                                <TextBlock
+                                                    Text="Параметр созданного"
+                                                    FontSize="11"
+                                                    Margin="0,0,0,2"
+                                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                                <TextBox
+                                                    Padding="4,3"
+                                                    Text="{Binding TargetName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                            </StackPanel>
+
+                                            <Button
+                                                Grid.Column="3"
+                                                Content="Удалить"
+                                                Padding="8,4"
+                                                Margin="8,0,0,0"
+                                                VerticalAlignment="Bottom"
+                                                ToolTip="Удалить эту строку переноса параметров."
+                                                Command="{Binding DataContext.RemoveParameterMappingCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                                                CommandParameter="{Binding}" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                            <Button
+                                Content="Добавить параметр"
+                                Command="{Binding AddParameterMappingCommand}"
+                                Padding="10,4" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Шаг 5. Расчет периметра -->
+                <Border Style="{StaticResource StepBlockStyle}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <TextBlock
+                                Text="Шаг 5. Расчет периметра"
+                                FontWeight="Bold"
+                                VerticalAlignment="Center"
+                                Margin="0,0,6,0" />
+                            <controls:InfoHint Hint="Для созданных элементов, у которых «KS_Периметр» остался нулём после переноса параметров: p = 2·a + 2·b, где a — длина созданного профиля (стены), b — ширина из поля." />
+                        </StackPanel>
+
+                        <CheckBox
+                            Content="Считать периметр по созданным элементам"
+                            IsChecked="{Binding CalculatePerimeter, Mode=TwoWay}" />
+
+                        <StackPanel
+                            Orientation="Horizontal"
+                            Margin="0,8,0,0"
+                            Visibility="{Binding IsPerimeterWidthEnabled, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <TextBlock Text="Ширина, мм" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <TextBox
+                                Width="120"
+                                Padding="4,3"
+                                Text="{Binding PerimeterWidthText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <StackPanel Orientation="Horizontal">
+                    <Button Content="Найти элементы" Command="{Binding ScanCommand}" Padding="14,6" Margin="0,0,10,0" />
+                    <Button Content="{Binding BuildButtonText}" Command="{Binding BuildCommand}" Padding="14,6" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+
+        <controls:StatusMessageBar
+            Grid.Row="1"
+            Margin="0,12,0,0"
+            Message="{Binding StatusMessage, Mode=OneWay}"
+            IsError="{Binding IsError}"
+            IsBusy="{Binding IsBusy}"
+            IconSource="../Resources/Icons/StatusError16.png" />
+    </Grid>
+</UserControl>

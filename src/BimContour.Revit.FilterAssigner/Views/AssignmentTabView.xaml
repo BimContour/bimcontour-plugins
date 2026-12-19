@@ -1,0 +1,362 @@
+<UserControl
+    x:Class="BimContour.Revit.FilterAssigner.Views.AssignmentTabView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:viewModel="clr-namespace:BimContour.Revit.FilterAssigner.ViewModels"
+    xmlns:controls="http://bimcontour.ru/revit/ui/controls"
+    xmlns:tables="http://bimcontour.ru/revit/ui/tables"
+    mc:Ignorable="d"
+    d:DataContext="{d:DesignInstance viewModel:AssignmentTabViewModel}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <controls:UiResources />
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+                <!-- Шаг 1. Область -->
+                <Border Style="{StaticResource StepBlockStyle}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <TextBlock
+                                Text="Шаг 1. Область"
+                                FontWeight="Bold"
+                                VerticalAlignment="Center"
+                                Margin="0,0,6,0" />
+                            <controls:InfoHint Hint="Область отбора: вся модель или активный вид. Значение по умолчанию задаётся на вкладке «Настройки»." />
+                        </StackPanel>
+                        <ComboBox
+                            ItemsSource="{Binding Scopes}"
+                            DisplayMemberPath="Label"
+                            SelectedItem="{Binding SelectedScope}"
+                            ToolTip="Где искать элементы: во всём проекте или только на активном виде." />
+                    </StackPanel>
+                </Border>
+
+                <!-- Шаг 2. Категории -->
+                <Border Style="{StaticResource StepBlockStyle}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <TextBlock
+                                Text="Шаг 2. Категории"
+                                FontWeight="Bold"
+                                VerticalAlignment="Center"
+                                Margin="0,0,6,0" />
+                            <controls:InfoHint Hint="Отбор по категориям: «Назначать» оставляет только выбранные категории, «Кроме категорий» исключает элементы из набора. Пустой выбор — все модельные категории." />
+                        </StackPanel>
+
+                        <DockPanel Margin="0,0,0,6">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <Button
+                                    Content="Выбрать…"
+                                    Padding="10,2"
+                                    Margin="6,0,0,0"
+                                    Command="{Binding EditIncludedCategoriesCommand}" />
+                                <Button
+                                    Content="Сбросить"
+                                    Padding="10,2"
+                                    Margin="6,0,0,0"
+                                    Command="{Binding ResetIncludedCategoriesCommand}" />
+                            </StackPanel>
+                            <TextBlock Text="Назначать:" VerticalAlignment="Center" />
+                            <TextBlock
+                                Text="{Binding IncludedCategoriesSummary}"
+                                VerticalAlignment="Center"
+                                Margin="8,0,0,0"
+                                Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        </DockPanel>
+
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <Button
+                                    Content="Исключить…"
+                                    Padding="10,2"
+                                    Margin="6,0,0,0"
+                                    Command="{Binding EditExcludedCategoriesCommand}" />
+                                <Button
+                                    Content="Сбросить"
+                                    Padding="10,2"
+                                    Margin="6,0,0,0"
+                                    Command="{Binding ResetExcludedCategoriesCommand}" />
+                            </StackPanel>
+                            <TextBlock Text="Кроме категорий:" VerticalAlignment="Center" />
+                            <TextBlock
+                                Text="{Binding ExcludedCategoriesSummary}"
+                                VerticalAlignment="Center"
+                                Margin="8,0,0,0"
+                                Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Шаг 3. Фильтр по значениям -->
+                <Border Style="{StaticResource StepBlockStyle}">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,8">
+                            <Button
+                                DockPanel.Dock="Right"
+                                Content="＋"
+                                Width="28"
+                                Height="24"
+                                Padding="0"
+                                VerticalAlignment="Center"
+                                ToolTip="Добавить правило фильтра"
+                                Command="{Binding AddRuleCommand}" />
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock
+                                    Text="Шаг 3. Фильтр по значениям"
+                                    FontWeight="Bold"
+                                    VerticalAlignment="Center"
+                                    Margin="0,0,6,0" />
+                                <controls:InfoHint Hint="Строка фильтра — параметр, оператор и значение. «Параметр существует» значение и допуск не использует. «Допуск» — зазор числового сравнения в единицах Revit; пусто — значение из настроек." />
+                            </StackPanel>
+                        </DockPanel>
+
+                        <!-- No MaxHeight: the grid sizes to its rows and the outer ScrollViewer scrolls
+                             the whole tab. An internal scrollbar fights the outer one. The star columns
+                             share the width that remains after the fixed ones. -->
+                        <!-- Row order is the hand-ordered rule list: sorting would misrepresent it. -->
+                        <DataGrid
+                            ItemsSource="{Binding FilterRules}"
+                            AutoGenerateColumns="False"
+                            CanUserAddRows="False"
+                            CanUserSortColumns="False"
+                            CanUserResizeColumns="True"
+                            HeadersVisibility="Column"
+                            SelectionMode="Single"
+                            SelectionUnit="FullRow"
+                            Style="{StaticResource FilterableTableStyle}"
+                            tables:LastColumnFill.IsEnabled="False">
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Width="1*" Header="Параметр">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <ComboBox
+                                                ItemsSource="{Binding DataContext.AvailableFilterParameters, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                                                IsEditable="True"
+                                                Text="{Binding ParameterName, UpdateSourceTrigger=PropertyChanged}"
+                                                ToolTip="Параметр или псевдопараметр (ИД, Категория, Низ Z и другие)."
+                                                Margin="2"
+                                                VerticalAlignment="Center" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Width="150" Header="Оператор">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <ComboBox
+                                                ItemsSource="{Binding DataContext.Operators, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                                                DisplayMemberPath="Label"
+                                                SelectedItem="{Binding Operator, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                ToolTip="Условие сравнения; «Равно» и «Не равно» учитывают допуск. «Параметр существует» — у элемента есть параметр, значение не важно."
+                                                Margin="2"
+                                                VerticalAlignment="Center" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Width="1*" Header="Значение">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBox
+                                                Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"
+                                                IsEnabled="{Binding IsValueRelevant}"
+                                                ToolTip="Значение сравнения; числа можно вводить с единицами — 2100 мм. Для «Параметр существует» не используется."
+                                                Padding="6,4"
+                                                Margin="4,2"
+                                                VerticalAlignment="Center"
+                                                BorderThickness="1"
+                                                BorderBrush="{DynamicResource ControlStrongStrokeColorDefaultBrush}"
+                                                Background="{DynamicResource ControlFillColorSecondaryBrush}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Width="90" Header="Допуск">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBox
+                                                Text="{Binding Tolerance, UpdateSourceTrigger=PropertyChanged}"
+                                                IsEnabled="{Binding IsValueRelevant}"
+                                                ToolTip="Зазор числового сравнения во внутренних единицах Revit; пустое поле — значение из настроек. Для «Параметр существует» не используется."
+                                                Padding="6,4"
+                                                Margin="4,2"
+                                                VerticalAlignment="Center"
+                                                BorderThickness="1"
+                                                BorderBrush="{DynamicResource ControlStrongStrokeColorDefaultBrush}"
+                                                Background="{DynamicResource ControlFillColorSecondaryBrush}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Width="40">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button
+                                                Content="−"
+                                                Width="28"
+                                                Height="24"
+                                                Padding="0"
+                                                Margin="2"
+                                                ToolTip="Убрать правило"
+                                                Command="{Binding DataContext.RemoveRuleCommand, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}"
+                                                CommandParameter="{Binding}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                            <TextBlock Text="Условия:" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <ComboBox
+                                Width="180"
+                                ItemsSource="{Binding Logics}"
+                                DisplayMemberPath="Label"
+                                SelectedItem="{Binding SelectedLogic}"
+                                ToolTip="«Все условия (И)» требует совпадения по всем правилам, «Любое условие (ИЛИ)» — достаточно одного." />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Шаг 4. Назначения -->
+                <Border Style="{StaticResource StepBlockStyle}">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,8">
+                            <Button
+                                DockPanel.Dock="Right"
+                                Content="＋"
+                                Width="28"
+                                Height="24"
+                                Padding="0"
+                                VerticalAlignment="Center"
+                                ToolTip="Добавить назначение"
+                                Command="{Binding AddAssignmentRuleCommand}" />
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock
+                                    Text="Шаг 4. Назначения"
+                                    FontWeight="Bold"
+                                    VerticalAlignment="Center"
+                                    Margin="0,0,6,0" />
+                                <controls:InfoHint Hint="Строка назначения — параметр, константа и вид. Вид «Тип» пишет значение в типоразмер: оно меняется у всех элементов этого типа." />
+                            </StackPanel>
+                        </DockPanel>
+
+                        <!-- No MaxHeight: the grid sizes to its rows and the outer ScrollViewer scrolls
+                             the whole tab. An internal scrollbar fights the outer one. The star columns
+                             share the width that remains after the fixed ones. -->
+                        <!-- Row order is the assignment evaluation order: sorting would misrepresent it. -->
+                        <DataGrid
+                            ItemsSource="{Binding AssignmentRules}"
+                            AutoGenerateColumns="False"
+                            CanUserAddRows="False"
+                            CanUserSortColumns="False"
+                            CanUserResizeColumns="True"
+                            HeadersVisibility="Column"
+                            SelectionMode="Single"
+                            SelectionUnit="FullRow"
+                            Style="{StaticResource FilterableTableStyle}"
+                            tables:LastColumnFill.IsEnabled="False">
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Width="1*" Header="Параметр">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <ComboBox
+                                                ItemsSource="{Binding DataContext.AvailableTargetParameters, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                                                IsEditable="True"
+                                                Text="{Binding TargetParameterName, UpdateSourceTrigger=PropertyChanged}"
+                                                ToolTip="Параметр, в который записывается значение; подсказываются только записываемые параметры."
+                                                Margin="2"
+                                                VerticalAlignment="Center" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Width="1*" Header="Значение">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBox
+                                                Text="{Binding ConstantValue, UpdateSourceTrigger=PropertyChanged}"
+                                                ToolTip="Значение по типу параметра: текст, число с единицами или «Да»/«Нет»."
+                                                Padding="6,4"
+                                                Margin="4,2"
+                                                VerticalAlignment="Center"
+                                                BorderThickness="1"
+                                                BorderBrush="{DynamicResource ControlStrongStrokeColorDefaultBrush}"
+                                                Background="{DynamicResource ControlFillColorSecondaryBrush}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Width="1*" Header="Вид">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <ComboBox
+                                                ItemsSource="{Binding DataContext.TargetKinds, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                                                DisplayMemberPath="Label"
+                                                SelectedItem="{Binding TargetKind, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                ToolTip="«Экземпляр» — значение у выбранных элементов; «Тип» — у типоразмера, для всех элементов этого типа."
+                                                Margin="2"
+                                                VerticalAlignment="Center" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Width="40">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button
+                                                Content="−"
+                                                Width="28"
+                                                Height="24"
+                                                Padding="0"
+                                                Margin="2"
+                                                ToolTip="Убрать назначение"
+                                                Command="{Binding DataContext.RemoveAssignmentRuleCommand, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}"
+                                                CommandParameter="{Binding}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <TextBlock
+                            Text="Параметр типа меняется для ВСЕХ элементов этого типа."
+                            TextWrapping="Wrap"
+                            Margin="0,8,0,0"
+                            Foreground="{DynamicResource SystemFillColorCautionBrush}"
+                            Visibility="{Binding IsTypeWarningVisible, Converter={StaticResource BoolToVisibility}}" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Действия -->
+        <StackPanel Grid.Row="1" Margin="0,12,0,0">
+            <controls:StatusMessageBar
+                Margin="0,0,0,8"
+                Message="{Binding StatusMessage, Mode=OneWay}"
+                IsError="{Binding IsStatusError}"
+                IconSource="../Resources/Icons/StatusError16.png" />
+
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                <TextBlock Text="Имя пресета:" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <TextBox
+                    Width="200"
+                    VerticalAlignment="Center"
+                    Text="{Binding PresetName, UpdateSourceTrigger=PropertyChanged}" />
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal">
+                <Button Content="Сохранить пресет" Command="{Binding SavePresetCommand}" Padding="10,4" Margin="0,0,8,0" />
+                <Button Content="Назначить" Command="{Binding ApplyCommand}" Padding="10,4" IsDefault="False" />
+            </StackPanel>
+        </StackPanel>
+    </Grid>
+</UserControl>

@@ -1,0 +1,441 @@
+<UserControl
+    x:Class="BimContour.Revit.Tep.Views.TepSettingsView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:viewModel="clr-namespace:BimContour.Revit.Tep.ViewModels"
+    xmlns:controls="http://bimcontour.ru/revit/ui/controls"
+    mc:Ignorable="d"
+    d:DataContext="{d:DesignInstance viewModel:TepSettingsTabViewModel}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <controls:UiResources />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="16">
+            <!-- Параметры модели: по ним плагин читает этажи, машиноместа и код фундаментной плиты. -->
+            <Border Style="{StaticResource StepBlockStyle}">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                        <TextBlock
+                            Text="Параметры модели"
+                            FontWeight="Bold"
+                            VerticalAlignment="Center"
+                            Margin="0,0,6,0" />
+                        <controls:InfoHint Hint="По этим параметрам и категории плагин читает модель: номер этажа, признак подземной части, машиноместа и код фундаментной плиты. Имена должны совпадать с именами общих параметров проекта." />
+                    </StackPanel>
+
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="300" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid Grid.Column="0" VerticalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock
+                                Grid.Column="0"
+                                Text="Параметр номера этажа:"
+                                VerticalAlignment="Center"
+                                TextTrimming="CharacterEllipsis"
+                                ToolTip="Параметр номера этажа:" />
+                            <controls:InfoHint
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                Margin="6,0,0,0"
+                                Hint="Экземплярный параметр с номером этажа. По нему определяются состав этажей и высоты этажей; по умолчанию «KS_Номер этажа»." />
+                        </Grid>
+                        <TextBox
+                            Grid.Column="1"
+                            Width="360"
+                            VerticalContentAlignment="Center"
+                            Text="{Binding FloorParameterName, UpdateSourceTrigger=LostFocus}" />
+                    </Grid>
+
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="300" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid Grid.Column="0" VerticalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock
+                                Grid.Column="0"
+                                Text="Параметр корпуса:"
+                                VerticalAlignment="Center"
+                                TextTrimming="CharacterEllipsis"
+                                ToolTip="Параметр корпуса:" />
+                            <controls:InfoHint
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                Margin="6,0,0,0"
+                                Hint="Параметр с номером корпуса: у каждого корпуса свои ТЭП, поэтому расчёт и проверочная модель строятся по выбранному корпусу. По умолчанию «KS_Номер корпуса»." />
+                        </Grid>
+                        <TextBox
+                            Grid.Column="1"
+                            Width="360"
+                            VerticalContentAlignment="Center"
+                            Text="{Binding CorpusParameterName, UpdateSourceTrigger=LostFocus}" />
+                    </Grid>
+
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="300" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid Grid.Column="0" VerticalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock
+                                Grid.Column="0"
+                                Text="Параметр подземной части:"
+                                VerticalAlignment="Center"
+                                TextTrimming="CharacterEllipsis"
+                                ToolTip="Параметр подземной части:" />
+                            <controls:InfoHint
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                Margin="6,0,0,0"
+                                Hint="Параметр, помечающий подземную часть: 0 — надземная, 1 — подземная. По умолчанию «KS_Подземная часть (0 или 1)»." />
+                        </Grid>
+                        <TextBox
+                            Grid.Column="1"
+                            Width="360"
+                            VerticalContentAlignment="Center"
+                            Text="{Binding UndergroundParameterName, UpdateSourceTrigger=LostFocus}" />
+                    </Grid>
+
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="300" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid Grid.Column="0" VerticalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock
+                                Grid.Column="0"
+                                Text="Категория машиномест:"
+                                VerticalAlignment="Center"
+                                TextTrimming="CharacterEllipsis"
+                                ToolTip="Категория машиномест:" />
+                            <controls:InfoHint
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                Margin="6,0,0,0"
+                                Hint="Имя категории Revit с элементами машиномест; по умолчанию «Парковка»." />
+                        </Grid>
+                        <TextBox
+                            Grid.Column="1"
+                            Width="360"
+                            VerticalContentAlignment="Center"
+                            Text="{Binding ParkingCategoryName, UpdateSourceTrigger=LostFocus}" />
+                    </Grid>
+
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="300" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid Grid.Column="0" VerticalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock
+                                Grid.Column="0"
+                                Text="Код фундаментной плиты:"
+                                VerticalAlignment="Center"
+                                TextTrimming="CharacterEllipsis"
+                                ToolTip="Код фундаментной плиты:" />
+                            <controls:InfoHint
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                Margin="6,0,0,0"
+                                Hint="Код по классификатору типа фундаментной плиты; по умолчанию 08.01.01." />
+                        </Grid>
+                        <TextBox
+                            Grid.Column="1"
+                            Width="180"
+                            VerticalContentAlignment="Center"
+                            Text="{Binding FoundationSlabTypeCode, UpdateSourceTrigger=LostFocus}" />
+                    </Grid>
+
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="300" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid Grid.Column="0" VerticalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock
+                                Grid.Column="0"
+                                Text="Код перекрытия (КР):"
+                                VerticalAlignment="Center"
+                                TextTrimming="CharacterEllipsis"
+                                ToolTip="Код перекрытия (КР):" />
+                            <controls:InfoHint
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                Margin="6,0,0,0"
+                                Hint="Код по классификатору типа перекрытия, по которому считаются высоты этажей: низ перекрытия вышележащего этажа − верх этого − 0,150 м. По умолчанию 08.01.07." />
+                        </Grid>
+                        <TextBox
+                            Grid.Column="1"
+                            Width="180"
+                            VerticalContentAlignment="Center"
+                            Text="{Binding FloorSlabTypeCode, UpdateSourceTrigger=LostFocus}" />
+                    </Grid>
+
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="300" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid Grid.Column="0" VerticalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock
+                                Grid.Column="0"
+                                Text="Параметр кода классификатора:"
+                                VerticalAlignment="Center"
+                                TextTrimming="CharacterEllipsis"
+                                ToolTip="Параметр кода классификатора:" />
+                            <controls:InfoHint
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                Margin="6,0,0,0"
+                                Hint="Текстовый параметр типа, из которого читается код классификатора; по умолчанию «Код по классификатору»." />
+                        </Grid>
+                        <TextBox
+                            Grid.Column="1"
+                            Width="360"
+                            VerticalContentAlignment="Center"
+                            Text="{Binding TypeCodeParameterName, UpdateSourceTrigger=LostFocus}" />
+                    </Grid>
+
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="300" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid Grid.Column="0" VerticalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock
+                                Grid.Column="0"
+                                Text="Префикс кода ж/б конструкций:"
+                                VerticalAlignment="Center"
+                                TextTrimming="CharacterEllipsis"
+                                ToolTip="Префикс кода ж/б конструкций:" />
+                            <controls:InfoHint
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                Margin="6,0,0,0"
+                                Hint="Префикс кодов классификатора ж/б конструкций для высоты НЧ (верхняя отметка монолита); по умолчанию «08.»." />
+                        </Grid>
+                        <TextBox
+                            Grid.Column="1"
+                            Width="120"
+                            VerticalContentAlignment="Center"
+                            Text="{Binding ConcreteTypeCodePrefix, UpdateSourceTrigger=LostFocus}" />
+                    </Grid>
+
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="300" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid Grid.Column="0" VerticalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock
+                                Grid.Column="0"
+                                Text="Коды стен ПЧ (монолит):"
+                                VerticalAlignment="Center"
+                                TextTrimming="CharacterEllipsis"
+                                ToolTip="Коды стен ПЧ (монолит):" />
+                            <controls:InfoHint
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                Margin="6,0,0,0"
+                                Hint="Префиксы кодов классификатора стен, из которых строится контур подземной части: стены КР. Стены котлована (СВГ) в контур не входят; через запятую, пусто — все стены. По умолчанию 08.01.03." />
+                        </Grid>
+                        <TextBox
+                            Grid.Column="1"
+                            Width="240"
+                            VerticalContentAlignment="Center"
+                            Text="{Binding UndergroundWallTypeCodes, UpdateSourceTrigger=LostFocus}" />
+                    </Grid>
+
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="300" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid Grid.Column="0" VerticalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock
+                                Grid.Column="0"
+                                Text="Коды стен/панелей НЧ (фасад):"
+                                VerticalAlignment="Center"
+                                TextTrimming="CharacterEllipsis"
+                                ToolTip="Коды стен/панелей НЧ (фасад):" />
+                            <controls:InfoHint
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                Margin="6,0,0,0"
+                                Hint="Префиксы кодов классификатора элементов фасада надземной части — стен и панелей витража (11.0: 11.01.*, 11.02.*). Через запятую, пусто — все стены. По умолчанию 11.0" />
+                        </Grid>
+                        <TextBox
+                            Grid.Column="1"
+                            Width="240"
+                            VerticalContentAlignment="Center"
+                            Text="{Binding AboveGroundWallTypeCodes, UpdateSourceTrigger=LostFocus}" />
+                    </Grid>
+
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="300" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid Grid.Column="0" VerticalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock
+                                Grid.Column="0"
+                                Text="Исключаемые коды стен:"
+                                VerticalAlignment="Center"
+                                TextTrimming="CharacterEllipsis"
+                                ToolTip="Исключаемые коды стен:" />
+                            <controls:InfoHint
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                Margin="6,0,0,0"
+                                Hint="Префиксы кодов классификатора стен, которые не участвуют в контуре ГНС сверх списков выше (например, перегородки — на случай пустых списков кодов стен). Через запятую; по умолчанию «09.»." />
+                        </Grid>
+                        <TextBox
+                            Grid.Column="1"
+                            Width="240"
+                            VerticalContentAlignment="Center"
+                            Text="{Binding ExcludedWallCodePrefixes, UpdateSourceTrigger=LostFocus}" />
+                    </Grid>
+
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="300" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid Grid.Column="0" VerticalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock
+                                Grid.Column="0"
+                                Text="Замыкание разрывов контура, м:"
+                                VerticalAlignment="Center"
+                                TextTrimming="CharacterEllipsis"
+                                ToolTip="Замыкание разрывов контура, м:" />
+                            <controls:InfoHint
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                Margin="6,0,0,0"
+                                Hint="Радиус склейки небольших разрывов контура (0 — без замыкания). Помогает на стыках стен и витражей; по умолчанию 0." />
+                        </Grid>
+                        <TextBox
+                            Grid.Column="1"
+                            Width="80"
+                            VerticalContentAlignment="Center"
+                            Text="{Binding ContourGapClosingMetersText, UpdateSourceTrigger=LostFocus}" />
+                    </Grid>
+
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="300" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid Grid.Column="0" VerticalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock
+                                Grid.Column="0"
+                                Text="Первый типовой этаж:"
+                                VerticalAlignment="Center"
+                                TextTrimming="CharacterEllipsis"
+                                ToolTip="Первый типовой этаж:" />
+                            <controls:InfoHint
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                Margin="6,0,0,0"
+                                Hint="Номер первого надземного этажа, который считается типовым при поиске высоты типового этажа; по умолчанию 2." />
+                        </Grid>
+                        <TextBox
+                            Grid.Column="1"
+                            Width="80"
+                            VerticalContentAlignment="Center"
+                            Text="{Binding TypicalFloorFirstFloorText, UpdateSourceTrigger=LostFocus}" />
+                    </Grid>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                        <CheckBox
+                            Content="Учитывать загруженные связи"
+                            VerticalContentAlignment="Center"
+                            IsChecked="{Binding IncludeLinkedDocuments, Mode=TwoWay}" />
+                        <controls:InfoHint
+                            Margin="6,0,0,0"
+                            Hint="Читаются загруженные прямые связи активного документа; выгруженные и вложенные связи не читаются и попадают в предупреждения." />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Что уже считается, а какие позиции только заявлены в каталоге: список — в подсказке. -->
+            <Border Style="{StaticResource StepBlockStyle}">
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,0">
+                    <TextBlock
+                        Text="Реализованные позиции"
+                        FontWeight="Bold"
+                        VerticalAlignment="Center"
+                        Margin="0,0,6,0" />
+                    <controls:InfoHint Hint="{Binding ImplementationText}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Состояние автосохранения: отдельной кнопки «Сохранить» нет, поэтому только подсказка. -->
+            <controls:InfoHint
+                Margin="0,4,0,0"
+                HorizontalAlignment="Left"
+                Hint="{Binding SaveStateText}" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

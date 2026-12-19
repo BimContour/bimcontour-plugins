@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>netstandard2.0</TargetFramework>
+        <LangVersion>latest</LangVersion>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <!-- Configuration serialization. The host payload keeps a single System.Text.Json closure
+             (net462 assets aligned with the .NET 10 wave — see the Gotcha in AGENTS.md); System.*
+             stays loose under sealing. -->
+        <PackageReference Include="System.Text.Json"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- Reuses ElementFilterDefinition and the parameter rule types from the shared UI core. -->
+        <ProjectReference Include="..\BimContour.Revit.Ui.Core\BimContour.Revit.Ui.Core.csproj"/>
+    </ItemGroup>
+
+</Project>

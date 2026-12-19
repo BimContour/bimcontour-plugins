@@ -1,0 +1,119 @@
+<UserControl
+    x:Class="BimContour.Revit.SmartMarks.Views.ResultsTabView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:viewModel="clr-namespace:BimContour.Revit.SmartMarks.ViewModels"
+    xmlns:tables="http://bimcontour.ru/revit/ui/tables"
+    xmlns:controls="http://bimcontour.ru/revit/ui/controls"
+    mc:Ignorable="d"
+    d:DataContext="{d:DesignInstance viewModel:ResultsTabViewModel}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <controls:UiResources />
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <controls:SelectionActionBar
+            Grid.Row="0"
+            Margin="0,0,0,8"
+            Visibility="{Binding ShowActionRow, Converter={StaticResource BooleanToVisibilityConverter}}"
+            SelectCommand="{Binding SelectInRevitCommand}"
+            HasSelection="{Binding HasSelection}"
+            Message="{Binding SelectionMessage}" />
+
+        <DockPanel Grid.Row="1" Margin="0,0,2,6">
+            <TextBlock
+                x:Name="RowCounter"
+                DockPanel.Dock="Right"
+                Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+            <TextBlock
+                Text="{Binding SummaryText}"
+                Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                TextTrimming="CharacterEllipsis" />
+        </DockPanel>
+
+        <Grid Grid.Row="2">
+            <DataGrid
+                x:Name="ResultsGrid"
+                ItemsSource="{Binding Rows}"
+                AutoGenerateColumns="False"
+                CanUserAddRows="False"
+                CanUserSortColumns="True"
+                CanUserResizeColumns="True"
+                IsReadOnly="True"
+                SelectionMode="Extended"
+                SelectionUnit="FullRow"
+                SelectionChanged="OnSelectionChanged"
+                HeadersVisibility="Column"
+                Style="{StaticResource FilterableTableStyle}"
+                tables:TableFiltering.CounterTarget="{Binding ElementName=RowCounter}">
+                <DataGrid.Columns>
+                    <DataGridTextColumn
+                        Binding="{Binding Number}"
+                        Header="№"
+                        Width="40"
+                        SortMemberPath="Number"
+                        tables:TableFiltering.FilterPath="Number" />
+                    <DataGridTextColumn
+                        Binding="{Binding RoomName}"
+                        Header="Помещение"
+                        Width="220"
+                        SortMemberPath="RoomName"
+                        tables:TableFiltering.FilterPath="RoomName" />
+                    <DataGridTextColumn
+                        Binding="{Binding RoomNumber}"
+                        Header="№ пом."
+                        Width="80"
+                        SortMemberPath="RoomNumber"
+                        tables:TableFiltering.FilterPath="RoomNumber" />
+                    <DataGridTextColumn
+                        Binding="{Binding Status}"
+                        Header="Статус"
+                        Width="150"
+                        SortMemberPath="Status"
+                        tables:TableFiltering.FilterPath="Status"
+                        tables:TableFiltering.ValuesOnly="True" />
+                    <DataGridTextColumn
+                        Binding="{Binding Position}"
+                        Header="Позиция, мм"
+                        Width="130"
+                        SortMemberPath="Position"
+                        tables:TableFiltering.FilterPath="Position" />
+                    <DataGridTextColumn
+                        Binding="{Binding Clearance}"
+                        Header="Зазор"
+                        Width="90"
+                        SortMemberPath="Clearance"
+                        tables:TableFiltering.FilterPath="Clearance" />
+                    <DataGridTextColumn
+                        Binding="{Binding Leader}"
+                        Header="Выноска"
+                        Width="100"
+                        SortMemberPath="Leader"
+                        tables:TableFiltering.FilterPath="Leader" />
+                    <DataGridTextColumn
+                        Binding="{Binding Note}"
+                        Header="Примечание"
+                        Width="1*"
+                        tables:TableFiltering.FilterPath="Note" />
+                </DataGrid.Columns>
+            </DataGrid>
+
+            <controls:TableEmptyOverlay
+                IsEmpty="{Binding IsEmpty}"
+                Message="{Binding EmptyMessage}" />
+        </Grid>
+    </Grid>
+</UserControl>

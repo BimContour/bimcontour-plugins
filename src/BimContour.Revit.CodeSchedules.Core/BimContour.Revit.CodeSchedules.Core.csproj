@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>netstandard2.0</TargetFramework>
+        <LangVersion>latest</LangVersion>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <!-- Reading the KS table («Таблица по заполнению BIM-модели») shipped as an .xlsx workbook.
+             A private dependency of the module: sealed into the module DLL in Release. -->
+        <PackageReference Include="DocumentFormat.OpenXml"/>
+        <!-- Reading the semantic model of a report (bimcontour/report-model JSON). The host payload
+             keeps a single System.Text.Json closure aligned with the .NET 10 wave (see Gotcha in
+             AGENTS.md); System.* stays loose under sealing. -->
+        <PackageReference Include="System.Text.Json"/>
+    </ItemGroup>
+
+</Project>

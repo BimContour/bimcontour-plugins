@@ -1,0 +1,295 @@
+<UserControl
+    x:Class="BimContour.Revit.ModelInitializator.Views.ParametersView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:viewModel="clr-namespace:BimContour.Revit.ModelInitializator.ViewModels"
+    xmlns:tables="http://bimcontour.ru/revit/ui/tables"
+    xmlns:controls="http://bimcontour.ru/revit/ui/controls"
+    mc:Ignorable="d"
+    d:DataContext="{d:DesignInstance viewModel:ParametersViewModel}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <controls:UiResources />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <DockPanel Margin="16">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+            <Button
+                DockPanel.Dock="Right"
+                Content="Обновить"
+                Width="90"
+                Margin="8,0,0,0"
+                Command="{Binding RefreshCommand}" />
+            <Button
+                DockPanel.Dock="Right"
+                Content="Обзор…"
+                Width="80"
+                Margin="8,0,0,0"
+                Command="{Binding BrowseCommand}" />
+            <TextBox
+                Text="{Binding SharedParameterFilePath, UpdateSourceTrigger=PropertyChanged}"
+                VerticalContentAlignment="Center"
+                Padding="4" />
+        </DockPanel>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+            <Button Content="Создать ФОП…" Margin="0,0,8,0" Command="{Binding CreateCommand}" />
+            <Button Content="Добавить" Margin="0,0,8,0" Command="{Binding AddCommand}" />
+            <Button
+                Content="Удалить из ФОП"
+                Margin="0,0,8,0"
+                Command="{Binding DeleteFromFopCommand}"
+                IsEnabled="{Binding HasSelection}" />
+            <Button
+                Content="Сохранить ФОП"
+                Command="{Binding SaveFopCommand}"
+                IsEnabled="{Binding CanSaveFop}" />
+        </StackPanel>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+            <Button
+                Content="Загрузить в документ"
+                Margin="0,0,8,0"
+                Command="{Binding LoadCommand}"
+                IsEnabled="{Binding HasSelection}" />
+            <Button
+                Content="Удалить из документа"
+                Command="{Binding DeleteCommand}"
+                IsEnabled="{Binding HasSelection}" />
+            <TextBlock Text="{Binding ItemCount, StringFormat=Элементов: {0}}" VerticalAlignment="Center" Margin="12,0,0,0" />
+        </StackPanel>
+        <!-- Sorting stays off: the table sorts through its own header buttons (SortCommand swaps
+             the view's CustomSort); a built-in DataGrid sort would silently replace that comparer
+             on the same view and leave the custom direction markers out of sync. -->
+        <DataGrid
+            x:Name="TableGrid"
+            ItemsSource="{Binding Items}"
+            AutoGenerateColumns="False"
+            CanUserAddRows="False"
+            CanUserSortColumns="False"
+            CanUserResizeColumns="True"
+            EnableRowVirtualization="False"
+            IsReadOnly="True"
+            SelectionMode="Extended"
+            HeadersVisibility="Column"
+            Style="{StaticResource FilterableTableStyle}">
+            <DataGrid.Columns>
+                <DataGridTemplateColumn Width="40" MinWidth="40">
+                    <DataGridTemplateColumn.HeaderTemplate>
+                        <DataTemplate>
+                            <CheckBox
+                                Checked="OnSelectAllChecked"
+                                Unchecked="OnSelectAllUnchecked"
+                                Style="{StaticResource TableHeaderCheckBoxStyle}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.HeaderTemplate>
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <CheckBox
+                                IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                Style="{StaticResource TableCellCheckBoxStyle}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Width="280" Header="Имя" tables:TableFiltering.FilterPath="Name">
+                    <DataGridTemplateColumn.HeaderTemplate>
+                        <DataTemplate>
+                            <Button
+                                Command="{Binding DataContext.SortCommand, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}"
+                                CommandParameter="Name"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Padding="0"
+                                HorizontalContentAlignment="Left"
+                                Cursor="Hand">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Имя" />
+                                    <TextBlock
+                                        Margin="3,0,0,0"
+                                        Text="{Binding DataContext.NameSortIndicator, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}" />
+                                </StackPanel>
+                            </Button>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.HeaderTemplate>
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Width="100" Header="Тип данных" tables:TableFiltering.FilterPath="DataType">
+                    <DataGridTemplateColumn.HeaderTemplate>
+                        <DataTemplate>
+                            <Button
+                                Command="{Binding DataContext.SortCommand, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}"
+                                CommandParameter="DataType"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Padding="0"
+                                HorizontalContentAlignment="Left"
+                                Cursor="Hand">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Тип данных" />
+                                    <TextBlock
+                                        Margin="3,0,0,0"
+                                        Text="{Binding DataContext.DataTypeSortIndicator, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}" />
+                                </StackPanel>
+                            </Button>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.HeaderTemplate>
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <ComboBox
+                                ItemsSource="{Binding DataContext.DataTypeChoices, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}"
+                                SelectedItem="{Binding DataType, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Width="130" Header="Группировка" tables:TableFiltering.FilterPath="Group">
+                    <DataGridTemplateColumn.HeaderTemplate>
+                        <DataTemplate>
+                            <Button
+                                Command="{Binding DataContext.SortCommand, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}"
+                                CommandParameter="Group"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Padding="0"
+                                HorizontalContentAlignment="Left"
+                                Cursor="Hand">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Группировка" />
+                                    <TextBlock
+                                        Margin="3,0,0,0"
+                                        Text="{Binding DataContext.GroupSortIndicator, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}" />
+                                </StackPanel>
+                            </Button>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.HeaderTemplate>
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBox Text="{Binding Group, UpdateSourceTrigger=PropertyChanged}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Width="140" Header="Тип/Экземпляр" tables:TableFiltering.FilterPath="BindingKind">
+                    <DataGridTemplateColumn.HeaderTemplate>
+                        <DataTemplate>
+                            <Button
+                                Command="{Binding DataContext.SortCommand, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}"
+                                CommandParameter="BindingKind"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Padding="0"
+                                HorizontalContentAlignment="Left"
+                                Cursor="Hand">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Тип/Экземпляр" />
+                                    <TextBlock
+                                        Margin="3,0,0,0"
+                                        Text="{Binding DataContext.BindingKindSortIndicator, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}" />
+                                </StackPanel>
+                            </Button>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.HeaderTemplate>
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding BindingKind}" VerticalAlignment="Center" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Width="170" Header="Группа">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <ComboBox
+                                ItemsSource="{Binding DataContext.TargetGroupOptions, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}"
+                                DisplayMemberPath="Label"
+                                SelectedValuePath="Group"
+                                SelectedValue="{Binding TargetGroup, Mode=TwoWay}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Width="560" Header="Описание" tables:TableFiltering.FilterPath="Description">
+                    <DataGridTemplateColumn.HeaderTemplate>
+                        <DataTemplate>
+                            <Button
+                                Command="{Binding DataContext.SortCommand, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}"
+                                CommandParameter="Description"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Padding="0"
+                                HorizontalContentAlignment="Left"
+                                Cursor="Hand">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Описание" />
+                                    <TextBlock
+                                        Margin="3,0,0,0"
+                                        Text="{Binding DataContext.DescriptionSortIndicator, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}" />
+                                </StackPanel>
+                            </Button>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.HeaderTemplate>
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBox Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Width="70" Header="Видимый">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <CheckBox
+                                IsChecked="{Binding Visible, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                Style="{StaticResource TableCellCheckBoxStyle}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Width="90" Header="Изменяемый">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <CheckBox
+                                IsChecked="{Binding UserModifiable, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                Style="{StaticResource TableCellCheckBoxStyle}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Width="*" MinWidth="180" Header="Статус" tables:TableFiltering.FilterPath="StatusText">
+                    <DataGridTemplateColumn.HeaderTemplate>
+                        <DataTemplate>
+                            <Button
+                                Command="{Binding DataContext.SortCommand, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}"
+                                CommandParameter="Status"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Padding="0"
+                                HorizontalContentAlignment="Left"
+                                Cursor="Hand">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Статус" />
+                                    <TextBlock
+                                        Margin="3,0,0,0"
+                                        Text="{Binding DataContext.StatusSortIndicator, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}" />
+                                </StackPanel>
+                            </Button>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.HeaderTemplate>
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Button
+                                Content="{Binding StatusText}"
+                                ToolTip="{Binding ProjectNote}"
+                                Command="{Binding DataContext.ShowStatusDetailsCommand, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}"
+                                CommandParameter="{Binding}"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Padding="0"
+                                Cursor="Hand"
+                                HorizontalContentAlignment="Left" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</UserControl>
