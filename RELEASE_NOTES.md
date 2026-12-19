@@ -1,9 +1,9 @@
 # BimContour.Revit {{VERSION}}
 
-Установщик для Revit 2022–2027. Скачайте `BimContour.Revit.Setup-{{VERSION}}.exe` и запустите — add-in установится в `%APPDATA%\Autodesk\Revit\Addins\<год>` для всех версий Revit.
+Installer for Revit 2022–2027. Download `BimContour.Revit.Setup-{{VERSION}}.exe` and run it — the add-in installs to `%APPDATA%\Autodesk\Revit\Addins\<year>` for every Revit version.
 
 ---
 
-<!-- Разделы ниже (что нового / исправлено / прочее) CI генерирует автоматически из коммитов
-     между этим и предыдущим релизом: tooling/release/generate-release-notes.py. Ручные правки
-     под этим комментарием в релиз не попадают. -->
+<!-- Sections below (what's new / fixed / other) are generated automatically by CI from the commits
+     between this release and the previous release: tooling/release/generate-release-notes.py. Manual
+     edits below this comment are not included in the release. -->

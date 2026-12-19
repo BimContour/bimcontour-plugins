@@ -4,8 +4,8 @@
 The notes are the static intro from RELEASE_NOTES.md (installer instructions, with
 {{VERSION}} substituted) followed by a changelog generated from the commits between the
 previous release tag and the new one, grouped by change type and plugin module. The commit
-subjects follow the convention "type: Module — message" (e.g. "fix: CodeSchedules — ...");
-subjects without a known module prefix land in "Общее".
+subjects follow the convention "type: Module — message" (for example "fix: CodeSchedules — ...");
+subjects without a known module prefix land in "General".
 
 Usage: generate-release-notes.py <version> <tag> <previous-tag>
        previous-tag may be empty for the first release (the whole history is used).
@@ -40,11 +40,11 @@ MODULE_PREFIXES = [
 ]
 
 TYPE_HEADINGS = OrderedDict([
-    ("feat", "## ✨ Что нового"),
-    ("fix", "## 🐛 Исправлено"),
-    ("perf", "## ⚡ Производительность"),
+    ("feat", "## ✨ What's new"),
+    ("fix", "## 🐛 Fixed"),
+    ("perf", "## ⚡ Performance"),
 ])
-OTHER_HEADING = "## 🛠 Прочее"
+OTHER_HEADING = "## 🛠 Other"
 
 SUBJECT_RE = re.compile(r"^(feat|fix|perf|refactor|docs|build|ci|test|chore|style)(?:\([^)]*\))?!?: (.+)$")
 
@@ -64,10 +64,10 @@ def parse_subject(subject):
     """Returns (type, module, message) for one commit subject."""
     match = SUBJECT_RE.match(subject)
     if not match:
-        return "other", "Общее", subject
+        return "other", "General", subject
     ctype, rest = match.group(1), match.group(2).strip()
 
-    module, message = "Общее", rest
+    module, message = "General", rest
     for name, title in MODULE_PREFIXES:
         # The module token must be a whole word: "LevelParameter — ...", "CodeSchedules: ...",
         # or the subject is exactly the module name.
@@ -91,12 +91,12 @@ def build_changelog():
 
 def render(sections):
     if not sections:
-        return "## Изменения\n\nБез изменений кода с прошлого релиза.\n"
+        return "## Changes\n\nNo code changes since the previous release.\n"
 
     if PREV_TAG:
-        lines = [f"## Изменения с {PREV_TAG}\n"]
+        lines = [f"## Changes since {PREV_TAG}\n"]
     else:
-        lines = ["## Изменения\n"]
+        lines = ["## Changes\n"]
 
     for heading, modules in sections.items():
         lines.append(heading + "\n")
