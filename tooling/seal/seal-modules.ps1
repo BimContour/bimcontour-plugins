@@ -13,7 +13,8 @@
     Kept loose (shared platform, single pinned version):
       BimContour.Revit.Host, BimContour.Revit.Abstractions, BimContour.Revit.Platform,
       BimContour.Revit.HotReload.Core, BimContour.Revit.Ui, BimContour.Revit.Ui.Core,
-      Wpf.Ui, Nice3point.Revit.Toolkit, Nice3point.Revit.Extensions, CommunityToolkit.Mvvm, Markdig,
+      Wpf.Ui, Wpf.Ui.Abstractions, Nice3point.Revit.Toolkit, Nice3point.Revit.Extensions,
+      CommunityToolkit.Mvvm, Markdig,
       and all System.* / Microsoft.Bcl.* runtime facades.
 
     Afterwards the script verifies that the kept-loose platform is self-contained: every
@@ -65,6 +66,9 @@ $keepLooseBaseNames = @(
     'BimContour.Revit.Ui',
     'BimContour.Revit.Ui.Core',
     'Wpf.Ui',
+    # WPF-UI splits its shared WPF-UI.Abstractions runtime dependency out of Wpf.Ui.dll.
+    # It must stay loose next to Wpf.Ui, or the host loses its UI types at runtime.
+    'Wpf.Ui.Abstractions',
     'Nice3point.Revit.Toolkit',
     # Modules call the Extensions fluent ribbon API (AddPushButton, SetImage, ...), so Extensions is
     # a shared dependency, not a module-private one. Merging it into the modules and deleting the

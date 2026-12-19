@@ -24,6 +24,7 @@
         <!-- MVVM / UI. -->
         <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2"/>
         <PackageVersion Include="WPF-UI" Version="4.3.0"/>
+        <PackageVersion Include="WPF-UI.Abstractions" Version="4.3.0"/>
         <PackageVersion Include="OxyPlot.Wpf" Version="2.2.0"/>
 
         <!-- Data: книги (.xlsx), JSON, кодировки, Markdown-справка. -->

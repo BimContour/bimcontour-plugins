@@ -35,6 +35,11 @@
         <PackageReference Include="Nice3point.Revit.Api.RevitAPI" VersionOverride="$(RevitVersion).*"/>
         <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" VersionOverride="$(RevitVersion).*"/>
 
+        <!-- WPF-UI 4.3.0 splits its WPF-UI.Abstractions runtime dependency into a separate package.
+             A direct reference makes sure it is copied into TargetDir before the SDK PublishAddin step;
+             when it is only transitive, a clean Release publish can omit it and seal fails. -->
+        <PackageReference Include="WPF-UI.Abstractions"/>
+
         <!-- Development Dependencies -->
         <PackageReference Include="JetBrains.Annotations" PrivateAssets="all"/>
     </ItemGroup>
