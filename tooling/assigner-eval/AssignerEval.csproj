@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Eval-раннер AI-назначения кодов AssignerClass: гоняет прод-конвейер
+    (PromptBuilder + OpenAiCompatibleClient + AiResponseParser) на
+    фиксированных кейсах из evals/cases.json и считает точность.
+    Не входит в BimContour.Revit.slnx — отдельный инструмент, как tooling/icon-service.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>AssignerEval</AssemblyName>
+    <RootNamespace>BimContour.Tooling.AssignerEval</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\BimContour.Revit.AssignerClass.Core\BimContour.Revit.AssignerClass.Core.csproj" />
+  </ItemGroup>
+
+</Project>

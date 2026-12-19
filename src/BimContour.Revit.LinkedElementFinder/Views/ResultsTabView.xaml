@@ -1,0 +1,145 @@
+<UserControl
+    x:Class="BimContour.Revit.LinkedElementFinder.Views.ResultsTabView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:viewModel="clr-namespace:BimContour.Revit.LinkedElementFinder.ViewModels"
+    xmlns:tables="http://bimcontour.ru/revit/ui/tables"
+    xmlns:controls="http://bimcontour.ru/revit/ui/controls"
+    mc:Ignorable="d"
+    d:DataContext="{d:DesignInstance viewModel:ResultsTabViewModel}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <controls:UiResources />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+            <Button
+                Content="Показать выделенные в 3D"
+                Command="{Binding ShowSelectedCommand}"
+                Padding="10,4"
+                Margin="0,0,8,0" />
+            <Button
+                Content="Показать все"
+                Command="{Binding ShowAllCommand}"
+                Padding="10,4"
+                Margin="0,0,8,0" />
+            <Button
+                Content="Копировать Id"
+                Command="{Binding CopyIdsCommand}"
+                Padding="10,4"
+                Margin="0,0,8,0" />
+            <Button Content="Выделить в модели" Command="{Binding SelectInModelCommand}" Padding="10,4" />
+        </StackPanel>
+
+        <DockPanel Grid.Row="1" Margin="0,0,2,6">
+            <TextBlock
+                x:Name="RowCounter"
+                DockPanel.Dock="Right"
+                Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+            <TextBlock
+                Text="{Binding SummaryText}"
+                Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                TextTrimming="CharacterEllipsis" />
+        </DockPanel>
+
+        <Grid Grid.Row="2">
+            <DataGrid
+                x:Name="ResultsTable"
+                ItemsSource="{Binding Rows}"
+                AutoGenerateColumns="False"
+                CanUserAddRows="False"
+                CanUserSortColumns="True"
+                CanUserResizeColumns="True"
+                IsReadOnly="True"
+                SelectionMode="Extended"
+                SelectionUnit="FullRow"
+                SelectionChanged="OnSelectionChanged"
+                MouseDoubleClick="OnRowDoubleClick"
+                HeadersVisibility="Column"
+                Style="{StaticResource FilterableTableStyle}"
+                tables:TableFiltering.CounterTarget="{Binding ElementName=RowCounter}">
+                <DataGrid.Columns>
+                    <DataGridTextColumn
+                        Binding="{Binding SourceName}"
+                        Header="Источник"
+                        Width="150"
+                        tables:TableFiltering.FilterPath="SourceName" />
+                    <DataGridTextColumn
+                        Binding="{Binding Id}"
+                        SortMemberPath="ElementId"
+                        Header="Id"
+                        Width="70"
+                        tables:TableFiltering.FilterPath="Id" />
+                    <DataGridTemplateColumn
+                        Header="Статус"
+                        Width="130"
+                        SortMemberPath="StatusLabel"
+                        tables:TableFiltering.FilterPath="StatusLabel">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock
+                                    Text="{Binding StatusLabel}"
+                                    Foreground="{Binding StatusBrush}"
+                                    FontWeight="SemiBold"
+                                    VerticalAlignment="Center" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn
+                        Binding="{Binding ElementName}"
+                        Header="Имя элемента"
+                        Width="170"
+                        tables:TableFiltering.FilterPath="ElementName" />
+                    <DataGridTextColumn
+                        Binding="{Binding CategoryName}"
+                        Header="Категория"
+                        Width="110"
+                        tables:TableFiltering.FilterPath="CategoryName" />
+                    <DataGridTextColumn
+                        Binding="{Binding LevelName}"
+                        Header="Уровень"
+                        Width="100"
+                        tables:TableFiltering.FilterPath="LevelName" />
+                    <DataGridTextColumn
+                        Binding="{Binding UniqueId}"
+                        Header="UniqueId"
+                        Width="130"
+                        tables:TableFiltering.FilterPath="UniqueId" />
+                    <DataGridTextColumn
+                        Binding="{Binding Message}"
+                        Header="Сообщение"
+                        Width="1*"
+                        tables:TableFiltering.FilterPath="Message">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="TextWrapping" Value="Wrap" />
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+            <controls:TableEmptyOverlay IsEmpty="{Binding IsEmpty}" Message="{Binding EmptyMessage}" />
+        </Grid>
+
+        <controls:StatusMessageBar
+            Grid.Row="3"
+            Margin="0,10,0,0"
+            Message="{Binding StatusMessage, Mode=OneWay}"
+            IsError="{Binding IsError}"
+            IsBusy="{Binding IsBusy}"
+            IconSource="../Resources/Icons/StatusError16.png" />
+    </Grid>
+</UserControl>

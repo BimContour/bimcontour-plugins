@@ -1,0 +1,54 @@
+# harness-evals — eval-пробы агентов на Core-задачах bimcontour-plugins.
+#
+# Конфиг лежит в корне репозитория: workspace.source = . и тест-глобы обязаны
+# оставаться внутри корня проекта. Кейсы — tooling/agent-evals/evals/tests/*.yaml.
+# Прогон: make probe-core / make probe-core-task (нужен Docker Desktop и
+# доступный из env ключ ANTHROPIC_API_KEY или OAuth-конфиг ~/.claude).
+#
+# CLI работает под bun: bun.exe лежит в tooling/agent-evals/node_modules/.bin/
+# (gitignored, в репо не попадает). После свежего `npm i` в tooling/agent-evals
+# скачай его заново: github.com/oven-sh/bun/releases/latest → bun-windows-x64.zip.
+#
+# Образ: dotnet SDK 10 (global.json) + node (нужен CLI Claude Code; ставится
+# рецептом адаптера поверх). dotnet restore выполняется в workspace.setup,
+# чтобы verifier с --network none мог прогнать тесты без сети.
+version: 1
+
+docker:
+  baseImage: mcr.microsoft.com/dotnet/sdk:10.0
+  baseSetup:
+    - "command -v node >/dev/null 2>&1 || (apt-get update && apt-get install -y curl ca-certificates && curl -fsSL https://deb.nodesource.com/setup_22.x | bash - && apt-get install -y nodejs)"
+  timeoutMs: 900000
+
+workspace:
+  source: .
+  mode: copy
+  containerPath: /workspace
+  ignore:
+    - .git
+    - node_modules
+    - .harness-evals
+    - .pi-evals
+    - evals/output
+    - "**/bin"
+    - "**/obj"
+    - TestResults
+    - benchmarks
+    - installer
+    - docs
+  setup:
+    - command: dotnet
+      args: [restore, tests/BimContour.Revit.LevelParameter.Core.Tests/BimContour.Revit.LevelParameter.Core.Tests.csproj]
+      network:
+        mode: default
+      timeoutMs: 600000
+
+agents:
+  claude-opus:
+    adapter: claude-code
+    model: claude-opus-5-5
+    timeoutMs: 900000
+    comparisonId: claude-opus
+
+tests:
+  - tooling/agent-evals/evals/tests/**/*.yaml

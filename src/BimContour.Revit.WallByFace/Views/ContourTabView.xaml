@@ -1,0 +1,231 @@
+<UserControl
+    x:Class="BimContour.Revit.WallByFace.Views.ContourTabView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:viewModel="clr-namespace:BimContour.Revit.WallByFace.ViewModels"
+    xmlns:controls="http://bimcontour.ru/revit/ui/controls"
+    mc:Ignorable="d"
+    d:DataContext="{d:DesignInstance viewModel:ContourTabViewModel}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <controls:UiResources />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+
+                <!-- Отбор элементов: категории и правила по параметрам. -->
+                <Border Style="{StaticResource StepBlockStyle}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <TextBlock
+                                Text="Отбор элементов"
+                                FontWeight="Bold"
+                                VerticalAlignment="Center"
+                                Margin="0,0,6,0" />
+                            <controls:InfoHint Hint="Стены контура отбираются категориями и правилами по параметрам; выполняться должны все правила сразу. Пустой список правил отбирает все стены отмеченных категорий." />
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <TextBlock Text="Источник" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <ComboBox
+                                Width="220"
+                                ItemsSource="{Binding Sources}"
+                                DisplayMemberPath="Label"
+                                SelectedItem="{Binding SelectedSource, Mode=TwoWay}" />
+                            <controls:InfoHint Hint="«Из проекта» — стены всей модели; «Из активного вида» — только видимые на открытом виде, так контур берётся с плана одного этажа." />
+                        </StackPanel>
+
+                        <DockPanel Margin="0,0,0,4">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <TextBlock
+                                    Text="Поиск категории"
+                                    VerticalAlignment="Center"
+                                    Margin="0,0,8,0"
+                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                <TextBox
+                                    Width="260"
+                                    VerticalContentAlignment="Center"
+                                    ToolTip="Начните вводить название категории — список ниже покажет только подходящие."
+                                    Text="{Binding CategorySearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                            <TextBlock
+                                Text="Категории"
+                                VerticalAlignment="Center"
+                                Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        </DockPanel>
+                        <Border
+                            BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="4"
+                            Height="140"
+                            Margin="0,0,0,8">
+                            <ListBox
+                                ItemsSource="{Binding CategoriesView}"
+                                BorderThickness="0"
+                                ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="ListBoxItem">
+                                        <Setter Property="Padding" Value="0" />
+                                        <Setter Property="Margin" Value="0,1" />
+                                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <CheckBox
+                                            Content="{Binding DisplayName}"
+                                            IsChecked="{Binding IsSelected, Mode=TwoWay}" />
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Border>
+
+                        <DockPanel Margin="0,0,0,4">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <Button Content="Добавить правило" Command="{Binding AddRuleCommand}" Padding="10,3" />
+                            </StackPanel>
+                            <TextBlock
+                                Text="Правила по параметрам"
+                                VerticalAlignment="Center"
+                                Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        </DockPanel>
+
+                        <!-- Sorting is off on purpose: the rule rows are added by hand and shown in the
+                             order of entry, so a header click must not shuffle the user's rule set. -->
+                        <DataGrid
+                            x:Name="RulesGrid"
+                            ItemsSource="{Binding Rules}"
+                            AutoGenerateColumns="False"
+                            CanUserAddRows="False"
+                            CanUserSortColumns="False"
+                            CanUserResizeColumns="True"
+                            HeadersVisibility="Column"
+                            Height="140">
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Header="Параметр" Width="240">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <ComboBox
+                                                IsEditable="True"
+                                                ItemsSource="{Binding DataContext.ParameterNames, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}"
+                                                Text="{Binding ParameterName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="Оператор" Width="150">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <!-- The explicit PropertyChanged trigger is required: with the
+                                                 default trigger the chosen operator never reaches the row. -->
+                                            <ComboBox
+                                                ItemsSource="{Binding DataContext.OperatorChoices, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}"
+                                                DisplayMemberPath="Label"
+                                                SelectedItem="{Binding Operator, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn
+                                    Header="Значение"
+                                    Width="1*"
+                                    Binding="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                <DataGridTemplateColumn Header="" Width="44" CanUserSort="False">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button
+                                                Content="✕"
+                                                Padding="6,0"
+                                                ToolTip="Удалить правило."
+                                                Command="{Binding DataContext.RemoveRuleCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                                                CommandParameter="{Binding}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Параметры построения: типоразмер, сторона и способ смещения. -->
+                <Border Style="{StaticResource StepBlockStyle}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <TextBlock
+                                Text="Параметры построения"
+                                FontWeight="Bold"
+                                VerticalAlignment="Center"
+                                Margin="0,0,6,0" />
+                            <controls:InfoHint Hint="Новый контур строится выбранным типоразмером; уровень, верх и смещения новых стен повторяют исходные стены. Исходные стены остаются в модели." />
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <TextBlock Text="Тип стены" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <ComboBox
+                                Width="360"
+                                ItemsSource="{Binding WallTypes}"
+                                DisplayMemberPath="DisplayName"
+                                SelectedItem="{Binding SelectedWallType, Mode=TwoWay}" />
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <TextBlock Text="Смещение" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <ComboBox
+                                Width="220"
+                                ItemsSource="{Binding Directions}"
+                                DisplayMemberPath="Label"
+                                SelectedItem="{Binding SelectedDirection, Mode=TwoWay}" />
+                            <controls:InfoHint Hint="«Внутрь контура» — новый контур внутри исходного, «Наружу контура» — снаружи. Сторона определяется обходом контура против часовой стрелки." />
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <TextBlock Text="Способ" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <ComboBox
+                                Width="220"
+                                ItemsSource="{Binding Modes}"
+                                DisplayMemberPath="Label"
+                                SelectedItem="{Binding SelectedMode, Mode=TwoWay}" />
+                            <controls:InfoHint Hint="«Встык к грани»: ось новой стены смещается на (толщина исходной + толщина новой) / 2. «От оси»: ось смещается ровно на расстояние из поля." />
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Расстояние от оси, мм" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <TextBox
+                                Width="90"
+                                VerticalContentAlignment="Center"
+                                IsEnabled="{Binding IsDistanceEnabled}"
+                                ToolTipService.ShowOnDisabled="True"
+                                ToolTip="Расстояние от оси исходной стены до оси новой, мм. Действует только для способа «От оси стены»; при «Встык к грани» смещение считается по толщинам."
+                                Text="{Binding DistanceText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <StackPanel Orientation="Horizontal">
+                    <Button Content="Найти стены" Command="{Binding ScanCommand}" Padding="14,6" Margin="0,0,10,0" />
+                    <Button Content="Построить контур" Command="{Binding BuildCommand}" Padding="14,6" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Статус: ошибки настройки, итоги проверки и построения. -->
+        <controls:StatusMessageBar
+            Grid.Row="1"
+            Margin="0,12,0,0"
+            Message="{Binding StatusMessage, Mode=OneWay}"
+            IsError="{Binding IsStatusError}"
+            IsBusy="{Binding IsBusy}"
+            IconSource="../Resources/Icons/StatusError16.png" />
+    </Grid>
+</UserControl>

@@ -1,0 +1,189 @@
+<UserControl
+    x:Class="BimContour.Revit.AssignerClass.Views.PositionsTabView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:viewModel="clr-namespace:BimContour.Revit.AssignerClass.ViewModels"
+    xmlns:controls="http://bimcontour.ru/revit/ui/controls"
+    xmlns:tables="http://bimcontour.ru/revit/ui/tables"
+    mc:Ignorable="d"
+    d:DataContext="{d:DesignInstance viewModel:PositionsTabViewModel}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <controls:UiResources />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Действия с набором позиций; кнопки переносятся на новую строку в узком окне -->
+        <WrapPanel Grid.Row="0" Margin="0,0,0,8">
+            <Button
+                Content="Обновить из «Кодов»"
+                Command="{Binding RefreshFromWorkingSetCommand}"
+                Padding="12,4"
+                Margin="0,0,8,0" />
+            <Button
+                Content="Заполнить с помощью ИИ"
+                Command="{Binding FillWithAiCommand}"
+                ToolTip="Заполняет пустые описания позиций через ИИ-провайдера из настроек. Рабочий набор публикуется только кнопкой «Применить набор»."
+                Padding="12,4"
+                Margin="0,0,8,0" />
+            <Button
+                Content="Очистить описания"
+                Command="{Binding ClearDescriptionsCommand}"
+                ToolTip="Очищает описания всех позиций и сразу передаёт очищенный набор в рабочий; заполнить заново можно кнопкой «Заполнить с помощью ИИ»"
+                Padding="12,4"
+                Margin="0,0,8,0" />
+            <Button
+                Content="Отмена"
+                Command="{Binding CancelFillCommand}"
+                Visibility="{Binding IsFilling, Converter={StaticResource BooleanToVisibilityConverter}}"
+                ToolTip="Останавливает заполнение описаний."
+                Padding="12,4"
+                Margin="0,0,8,0" />
+            <Button
+                Content="Сохранить в библиотеку"
+                Command="{Binding SaveToLibraryCommand}"
+                Padding="12,4"
+                Margin="0,0,8,0" />
+            <ComboBox
+                ItemsSource="{Binding LibraryNames}"
+                SelectedItem="{Binding SelectedLibraryName, Mode=TwoWay}"
+                Width="200"
+                Margin="0,0,8,0"
+                VerticalAlignment="Center" />
+            <Button
+                Content="Загрузить"
+                Command="{Binding LoadFromLibraryCommand}"
+                Padding="12,4"
+                Margin="0,0,8,0" />
+            <Button
+                Content="Применить набор"
+                Command="{Binding ApplyToWorkingSetCommand}"
+                Padding="12,4" />
+            <TextBlock
+                Text="{Binding PositionCount, StringFormat=Позиций: {0}}"
+                Margin="12,0,0,0"
+                VerticalAlignment="Center"
+                Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+        </WrapPanel>
+
+        <!-- Таблица позиций -->
+        <Border Grid.Row="1" Style="{StaticResource StepBlockStyle}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                    <Image
+                        Source="../Resources/Icons/TabContexts16.png"
+                        Height="14"
+                        Width="14"
+                        Margin="0,0,6,0" />
+                    <TextBlock Text="Контексты позиций" FontWeight="Bold" VerticalAlignment="Center" />
+                </StackPanel>
+
+                <DataGrid
+                    x:Name="PositionsGrid"
+                    Grid.Row="1"
+                    ItemsSource="{Binding Positions}"
+                    SelectedItem="{Binding SelectedPosition, Mode=TwoWay}"
+                    Style="{StaticResource FilterableTableStyle}"
+                    AutoGenerateColumns="False"
+                    IsReadOnly="True"
+                    CanUserSortColumns="True"
+                    SelectionMode="Single"
+                    HeadersVisibility="Column"
+                    CanUserResizeColumns="True"
+                    AlternationCount="2"
+                    AlternatingRowBackground="{DynamicResource SubtleFillColorSecondaryBrush}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn
+                            Header="Код"
+                            Binding="{Binding CodeText}"
+                            SortMemberPath="Code"
+                            Width="220"
+                            tables:TableFiltering.FilterPath="CodeText">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                                    <Setter Property="VerticalAlignment" Value="Center" />
+                                    <Setter Property="ToolTip" Value="{Binding CodeText}" />
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="Описание" Binding="{Binding Description}" Width="*" tables:TableFiltering.FilterPath="Description">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                                    <Setter Property="VerticalAlignment" Value="Center" />
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Border>
+
+        <!-- Редактирование выбранной позиции -->
+        <Border Grid.Row="2">
+            <Border.Style>
+                <Style TargetType="Border" BasedOn="{StaticResource StepBlockStyle}">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding SelectedPosition}" Value="{x:Null}">
+                            <Setter Property="IsEnabled" Value="False" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                    <Image
+                        Source="../Resources/Icons/TabContexts16.png"
+                        Height="14"
+                        Width="14"
+                        Margin="0,0,6,0" />
+                    <TextBlock Text="Выбранная позиция" FontWeight="Bold" VerticalAlignment="Center" />
+                    <TextBlock
+                        Text="{Binding SelectedPosition.CodeText, StringFormat=Код: {0}}"
+                        Margin="12,0,0,0"
+                        VerticalAlignment="Center"
+                        Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+
+                <TextBox
+                    Grid.Row="1"
+                    Text="{Binding SelectedPosition.Description, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                    MinHeight="80"
+                    AcceptsReturn="True"
+                    TextWrapping="Wrap"
+                    VerticalScrollBarVisibility="Auto"
+                    Padding="6" />
+            </Grid>
+        </Border>
+
+        <controls:StatusMessageBar
+            Grid.Row="3"
+            Message="{Binding StatusMessage, Mode=OneWay}"
+            IsError="{Binding IsStatusError}"
+            IsBusy="{Binding IsFilling}"
+            IconSource="../Resources/Icons/StatusError16.png" />
+    </Grid>
+</UserControl>

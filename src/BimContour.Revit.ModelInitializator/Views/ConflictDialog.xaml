@@ -1,0 +1,18 @@
+<Window
+    x:Class="BimContour.Revit.ModelInitializator.Views.ConflictDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Конфликт имён"
+    Height="190"
+    Width="440"
+    ResizeMode="NoResize"
+    WindowStartupLocation="CenterScreen">
+    <StackPanel Margin="16">
+        <TextBlock x:Name="MessageText" TextWrapping="Wrap" Margin="0,0,0,16" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Перезаписать" Width="110" Margin="0,0,8,0" Click="OnOverwrite" />
+            <Button Content="Пропустить" Width="100" Margin="0,0,8,0" Click="OnSkip" />
+            <Button Content="Создать копию" Width="120" Click="OnDuplicate" />
+        </StackPanel>
+    </StackPanel>
+</Window>

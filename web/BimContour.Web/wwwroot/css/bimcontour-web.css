@@ -1,0 +1,145 @@
+:root {
+    --bc-background: #fafafa;
+    --bc-surface: #ffffff;
+    --bc-text: #242424;
+    --bc-text-secondary: #616161;
+    --bc-border: #d9d9d9;
+    --bc-status-info-background: #f3f3f3;
+    --bc-status-info-accent: #0f6cbd;
+    --bc-status-error-background: #fde7e9;
+    --bc-status-error-accent: #c42b1c;
+}
+
+body[data-theme="dark"] {
+    --bc-background: #1f1f1f;
+    --bc-surface: #292929;
+    --bc-text: #f5f5f5;
+    --bc-text-secondary: #c8c8c8;
+    --bc-border: #3d3d3d;
+    --bc-status-info-background: #2b2b2b;
+    --bc-status-info-accent: #6ca0f5;
+    --bc-status-error-background: #442726;
+    --bc-status-error-accent: #ff99a4;
+}
+
+.bc-status {
+    display: flex;
+    align-items: stretch;
+    overflow: hidden;
+    border: 1px solid var(--bc-border);
+    border-radius: var(--bimcontour-radius-small);
+    background: var(--bc-status-info-background);
+    color: var(--bc-text);
+}
+
+.bc-status--error {
+    background: var(--bc-status-error-background);
+}
+
+.bc-status__rail {
+    flex: 0 0 var(--bimcontour-size-accent-rail);
+    background: var(--bc-status-info-accent);
+}
+
+.bc-status--error .bc-status__rail {
+    background: var(--bc-status-error-accent);
+}
+
+.bc-status__content {
+    display: flex;
+    flex: 1;
+    align-items: flex-start;
+    gap: var(--bimcontour-spacing-xs);
+    min-width: 0;
+    padding: var(--bimcontour-spacing-sm) var(--bimcontour-spacing-md);
+}
+
+.bc-status__message {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.bc-status__icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    margin-top: 1px;
+    border: 1.5px solid var(--bc-status-error-accent);
+    border-radius: 50%;
+    color: var(--bc-status-error-accent);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.bc-status__spinner {
+    flex: 0 0 auto;
+    width: var(--bimcontour-size-status-spinner);
+    height: var(--bimcontour-size-status-spinner);
+    margin-top: 2px;
+    border: 2px dashed var(--bc-status-info-accent);
+    border-radius: 50%;
+    animation: bc-spin 1s linear infinite;
+}
+
+@keyframes bc-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bc-status__spinner {
+        animation: none;
+    }
+}
+
+.bc-step-card {
+    margin-bottom: var(--bimcontour-spacing-md);
+    padding: var(--bimcontour-spacing-md);
+    border: var(--bimcontour-stroke-card) solid var(--bc-border);
+    border-radius: var(--bimcontour-radius-small);
+    background: var(--bc-surface);
+    color: var(--bc-text);
+}
+
+.bc-step-card__header {
+    display: flex;
+    align-items: center;
+    gap: var(--bimcontour-spacing-xs);
+    margin-bottom: var(--bimcontour-spacing-sm);
+}
+
+.bc-step-card__title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.bc-step-card__body {
+    color: var(--bc-text);
+}
+
+.bc-hint {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border: 1px solid var(--bc-text-secondary);
+    border-radius: 50%;
+    color: var(--bc-text-secondary);
+    cursor: help;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.bc-empty-state {
+    padding: var(--bimcontour-spacing-lg);
+    color: var(--bc-text-secondary);
+    text-align: center;
+}

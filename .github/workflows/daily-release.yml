@@ -1,0 +1,156 @@
+name: daily-release
+
+# Ежедневный релиз: первый push в main за календарный день (Europe/Moscow) ставит
+# аннотированный тег vX.Y.(Z+1) на этот коммит и запускает release-contour.yml.
+# Остальные push в тот же день тег не создают — пропуск, если сегодня уже есть
+# аннотированный тег ИЛИ опубликованный релиз (ручной релиз создаёт lightweight-тег,
+# у которого нет taggerdate, поэтому его ловим по дате публикации релиза).
+#
+# Почему тег создаётся здесь, а не просто пушем: события, вызванные GITHUB_TOKEN,
+# НЕ запускают другие workflow (защита GitHub от рекурсии; исключения — только
+# workflow_dispatch/repository_dispatch). Поэтому релиз вызываем явно через `gh workflow run`.
+#
+# Права: contents: write — создать и запушить тег; actions: write — запустить workflow.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  actions: write
+
+# Сериализация: два push подряд не должны создать два тега. Второй заход ждёт первый
+# (cancel-in-progress: false) и увидит уже созданный им тег — то есть skip.
+concurrency:
+  group: daily-release
+  cancel-in-progress: false
+
+env:
+  # Календарный день считаем по Москве: раннер живёт в UTC, и без TZ утренний push
+  # (например, 01:00 МСК = 22:00 UTC предыдущих суток) попал бы во вчерашний день.
+  TZ: Europe/Moscow
+
+jobs:
+  tag-and-release:
+    name: tag-and-release
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Полная история: нужны все теги (последний vX.Y.Z и проверка «тег сегодня»).
+          fetch-depth: 0
+
+      - name: Fetch tags
+        shell: bash
+        run: git fetch --tags --force
+
+      # Аннотированный тег хранит дату создания (taggerdate) — по ней определяем,
+      # создавался ли тег уже сегодня. Без этой проверки второй push в тот же день
+      # создал бы второй тег до появления первого релиза, и релизов было бы больше
+      # одного в день.
+      - name: Check whether a release tag was created today
+        id: check
+        shell: bash
+        run: |
+          today="$(date +%Y-%m-%d)"
+          skip=false
+          while IFS='|' read -r tag tagger; do
+            # У lightweight-тега даты создания нет — такие теги в проверке пропускаем.
+            if [ -z "$tagger" ]; then
+              continue
+            fi
+            if [ "$(date -d "$tagger" +%Y-%m-%d)" = "$today" ]; then
+              echo "Тег $tag уже создан сегодня ($today, Europe/Moscow) — авто-релиз за день пропущен."
+              skip=true
+              break
+            fi
+          done < <(git for-each-ref --format='%(refname:short)|%(taggerdate:iso-strict)' refs/tags)
+          echo "skip=$skip" >> "$GITHUB_OUTPUT"
+
+      # Вторая проверка — по опубликованному релизу. Нужна для ручного релиза, который
+      # вышел с lightweight-тегом (gh release create): taggerdate у такого тега пуст,
+      # и проверка выше его не видит. publishedAt релиза виден всегда, поэтому второй
+      # push в тот же день не создаст второй тег после ручного релиза.
+      - name: Check whether a release was published today
+        id: release-check
+        # Если тег сегодня уже есть, к API за релизом не ходим: шаг не нужен, а его пустой
+        # output в условиях ниже читается как «skip не выставлен».
+        if: steps.check.outputs.skip != 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # В CI GH_TOKEN задан. Без токена gh вернёт ошибку — шаг не должен падать:
+          # пустой published означает «сегодня релиза не было» (кроме CI это бывает
+          # при локальном прогоне логики).
+          published="$(gh release list --exclude-drafts --limit 1 --json publishedAt --jq '.[0].publishedAt // empty' 2>/dev/null || true)"
+          if [ -n "$published" ] && [ "$(date -d "$published" +%Y-%m-%d)" = "$(date +%Y-%m-%d)" ]; then
+            echo "Релиз опубликован сегодня ($published) — второй раз за день не выкатываем."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Resolve next version
+        id: version
+        if: steps.check.outputs.skip != 'true' && steps.release-check.outputs.skip != 'true'
+        shell: bash
+        run: |
+          # Автоматический шаг — только patch-бамп от последнего тега: v1.13.0 -> v1.13.1.
+          # Minor/major и внеплановый релиз — вручную (workflow_dispatch с version).
+          last="$(git tag --list 'v[0-9]*' --sort=-v:refname | head -n 1)"
+          if [ -z "$last" ]; then
+            version="1.0.0"   # в репозитории ещё нет ни одного тега
+          else
+            # Pre-release/build-суффиксы (v1.13.0-rc.1, v1.13.0+build) отбрасываем —
+            # в версию сборки они не годятся, а patch-бамп считается по базе.
+            base="${last#v}"
+            base="${base%%-*}"
+            base="${base%%+*}"
+            IFS='.' read -r major minor patch <<< "$base"
+            major="${major:-0}"
+            minor="${minor:-0}"
+            patch="${patch%%.*}"
+            patch="${patch:-0}"
+            version="$major.$minor.$((patch + 1))"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          echo "Следующий тег: v$version (от $last)"
+
+      - name: Tag the pushed commit and push the tag
+        if: steps.check.outputs.skip != 'true' && steps.release-check.outputs.skip != 'true'
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          # Тег ставим на коммит события — ровно на тот push, который открыл день,
+          # даже если пока job ждал concurrency, в main прилетели ещё коммиты.
+          # Аннотированный тег (git tag -a) обязателен: по его taggerdate следующий
+          # запуск поймёт, что сегодня уже был релиз. В main не пушим.
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" "$GITHUB_SHA" -m "BimContour.Revit $VERSION (ежедневный релиз)"
+          git push origin "$TAG"
+
+      - name: Trigger release-contour
+        if: steps.check.outputs.skip != 'true' && steps.release-check.outputs.skip != 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          # version+tag передаём явно: release-contour должен собрать именно тег,
+          # а не вершину main и не создать второй тег из version.
+          # Ручной workflow_dispatch со своим version по-прежнему доступен и этой
+          # автоматикой не блокируется (если ручной тег/релиз сегодня уже был,
+          # авто-шаг пропустится — это ожидаемо).
+          gh workflow run release-contour.yml \
+            --ref main \
+            -f version="$VERSION" \
+            -f tag="$TAG"

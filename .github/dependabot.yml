@@ -1,0 +1,13 @@
+version: 2
+
+# Обновляем только Actions: версии NuGet-пакетов Revit/Nice3point привязаны к
+# конфигурациям Debug.RNN/Release.RNN и меняются вместе с ними, а не Dependabot.
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    groups:
+      actions:
+        patterns: ["*"]
+    open-pull-requests-limit: 3

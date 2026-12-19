@@ -1,0 +1,232 @@
+<UserControl
+    x:Class="BimContour.Revit.ElementLength.Views.GroupsTabView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:viewModel="clr-namespace:BimContour.Revit.ElementLength.ViewModels"
+    xmlns:controls="http://bimcontour.ru/revit/ui/controls"
+    xmlns:tables="http://bimcontour.ru/revit/ui/tables"
+    mc:Ignorable="d"
+    d:DataContext="{d:DesignInstance viewModel:GroupsTabViewModel}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <controls:UiResources />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Действия над группами -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+            <Button
+                Content="Сгруппировать"
+                Command="{Binding GroupCommand}"
+                Padding="10,4" />
+            <Button
+                Content="Показать в 3D"
+                Command="{Binding ShowIn3DCommand}"
+                Margin="8,0,0,0"
+                Padding="10,4"
+                ToolTip="Выделить элементы выбранных групп в Revit и показать их в активном виде" />
+            <Button
+                Content="Объединить группы"
+                Command="{Binding MergeGroupsCommand}"
+                Margin="8,0,0,0"
+                Padding="10,4"
+                ToolTip="Объединить выбранные группы в одну после визуальной проверки в 3D" />
+            <Button
+                Content="Подставить расчётную"
+                Command="{Binding FillCalculatedMassCommand}"
+                Margin="8,0,0,0"
+                Padding="10,4"
+                ToolTip="Заполнить пустые ячейки «Масса п.м.» расчётной массой (площадь сечения × плотность). Введённые вручную значения не трогаются." />
+            <Button
+                Content="Записать"
+                Command="{Binding WriteMassCommand}"
+                Margin="8,0,0,0"
+                Padding="10,4"
+                ToolTip="Записать введённые значения массы в параметр типа элементов групп" />
+        </StackPanel>
+
+        <DataGrid
+            x:Name="GroupsGrid"
+            Grid.Row="1"
+            ItemsSource="{Binding Rows}"
+            AutoGenerateColumns="False"
+            CanUserAddRows="False"
+            CanUserSortColumns="True"
+            CanUserResizeColumns="True"
+            SelectionMode="Extended"
+            SelectionUnit="FullRow"
+            SelectionChanged="OnSelectionChanged"
+            HeadersVisibility="Column"
+            AlternationCount="2"
+            AlternatingRowBackground="{DynamicResource SubtleFillColorSecondaryBrush}"
+            Style="{StaticResource FilterableTableStyle}">
+            <DataGrid.Columns>
+                <DataGridTextColumn Binding="{Binding SectionText}" SortMemberPath="Group.WidthMm" Header="Сечение, мм" Width="110" IsReadOnly="True" tables:TableFiltering.FilterPath="SectionText" />
+                <DataGridTextColumn Binding="{Binding AreaText}" SortMemberPath="Group.AreaMm2" Header="Площадь, мм²" Width="110" IsReadOnly="True" tables:TableFiltering.FilterPath="AreaText" />
+                <DataGridTemplateColumn Width="120" Header="Плотность, кг/м³" SortMemberPath="Group.DensityKgPerCubicMeter" tables:TableFiltering.FilterPath="DensityText">
+                    <DataGridTemplateColumn.HeaderStyle>
+                        <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource FilterableColumnHeaderStyle}">
+                            <Setter Property="ToolTip" Value="Плотность для расчёта масс группы; по умолчанию 7850 (конструкционная сталь). Меняет расчётную массу и массу группы" />
+                        </Style>
+                    </DataGridTemplateColumn.HeaderStyle>
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBox
+                                Text="{Binding DensityText, UpdateSourceTrigger=PropertyChanged}"
+                                ToolTip="Плотность стали в кг/м³; пустое значение возвращает 7850"
+                                Padding="6,4"
+                                Margin="4,2"
+                                VerticalAlignment="Center"
+                                BorderThickness="1"
+                                BorderBrush="{DynamicResource ControlStrongStrokeColorDefaultBrush}"
+                                Background="{DynamicResource ControlFillColorSecondaryBrush}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn
+                    Binding="{Binding CalculatedMassText}"
+                    SortMemberPath="Group.CalculatedMassPerMeterKg"
+                    Header="Расчётная масса, кг/м"
+                    Width="160"
+                    IsReadOnly="True"
+                    tables:TableFiltering.FilterPath="CalculatedMassText">
+                    <DataGridTextColumn.HeaderStyle>
+                        <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource FilterableColumnHeaderStyle}">
+                            <Setter Property="ToolTip" Value="Площадь сечения × плотность — подсказка для сверки значения из документации" />
+                        </Style>
+                    </DataGridTextColumn.HeaderStyle>
+                </DataGridTextColumn>
+                <DataGridTextColumn
+                    Binding="{Binding MassByLengthText}"
+                    SortMemberPath="Group.MassByLengthKg"
+                    Header="Масса по п.м., т"
+                    Width="130"
+                    IsReadOnly="True"
+                    tables:TableFiltering.FilterPath="MassByLengthText">
+                    <DataGridTextColumn.HeaderStyle>
+                        <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource FilterableColumnHeaderStyle}">
+                            <Setter Property="ToolTip" Value="«Масса п.м.» × сумма длин элементов вдоль их осей. Без назначенного значения — расчётная масса (площадь × плотность)." />
+                        </Style>
+                    </DataGridTextColumn.HeaderStyle>
+                </DataGridTextColumn>
+                <DataGridTextColumn
+                    Binding="{Binding MassByDensityText}"
+                    SortMemberPath="Group.TotalMassKg"
+                    Header="Масса по плотности, т"
+                    Width="140"
+                    IsReadOnly="True"
+                    tables:TableFiltering.FilterPath="MassByDensityText">
+                    <DataGridTextColumn.HeaderStyle>
+                        <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource FilterableColumnHeaderStyle}">
+                            <Setter Property="ToolTip" Value="Суммарная масса элементов группы через плотность: Σ(объём солидов по геометрии × плотность)" />
+                        </Style>
+                    </DataGridTextColumn.HeaderStyle>
+                </DataGridTextColumn>
+                <DataGridTextColumn Binding="{Binding CountText}" SortMemberPath="Group.Count" Header="Кол-во" Width="70" IsReadOnly="True" tables:TableFiltering.FilterPath="CountText" />
+                <DataGridTextColumn Binding="{Binding FamiliesText}" Header="Семейства" Width="2*" IsReadOnly="True" tables:TableFiltering.FilterPath="FamiliesText">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+                <DataGridTemplateColumn Width="140" Header="Масса п.м., кг/м" SortMemberPath="Group.MassPerMeterValue" tables:TableFiltering.FilterPath="MassText">
+                    <DataGridTemplateColumn.HeaderStyle>
+                        <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource FilterableColumnHeaderStyle}">
+                            <Setter Property="ToolTip" Value="Значение из рабочей документации, которое будет записано в параметр типа" />
+                        </Style>
+                    </DataGridTemplateColumn.HeaderStyle>
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBox
+                                Text="{Binding MassText, UpdateSourceTrigger=PropertyChanged}"
+                                ToolTip="Масса одного погонного метра в кг/м"
+                                Padding="6,4"
+                                Margin="4,2"
+                                VerticalAlignment="Center"
+                                BorderThickness="1"
+                                BorderBrush="{DynamicResource ControlStrongStrokeColorDefaultBrush}"
+                                Background="{DynamicResource ControlFillColorSecondaryBrush}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Width="150" Header="Проверка" SortMemberPath="HealthText" tables:TableFiltering.FilterPath="HealthText">
+                    <DataGridTemplateColumn.HeaderStyle>
+                        <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource FilterableColumnHeaderStyle}">
+                            <Setter Property="ToolTip" Value="Проверка значений группы: отклонение введённой массы от расчётной, расхождение двух масс группы и нетипичное сечение (по модели)" />
+                        </Style>
+                    </DataGridTemplateColumn.HeaderStyle>
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBlock
+                                Text="{Binding HealthText}"
+                                ToolTip="{Binding HealthToolTip}"
+                                Margin="6,0"
+                                VerticalAlignment="Center"
+                                TextTrimming="CharacterEllipsis">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding HasHealthIssue}" Value="True">
+                                                <Setter Property="Foreground" Value="{DynamicResource SystemFillColorAttentionBrush}" />
+                                                <Setter Property="FontWeight" Value="SemiBold" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <StackPanel
+            Grid.Row="2"
+            Margin="0,8,0,0"
+            HorizontalAlignment="Right">
+            <TextBlock
+                FontWeight="SemiBold"
+                Text="{Binding TotalByLengthText}"
+                ToolTip="Сумма «Масса по п.м.» всех групп таблицы" />
+            <TextBlock
+                FontWeight="SemiBold"
+                Text="{Binding TotalByDensityText}"
+                ToolTip="Сумма «Масса по плотности» всех групп таблицы" />
+            <TextBlock
+                Text="{Binding FlaggedGroupsText}"
+                ToolTip="Группы, помеченные в колонке «Проверка» — проверьте их значения перед записью"
+                TextAlignment="Right">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Foreground" Value="{DynamicResource SystemFillColorAttentionBrush}" />
+                        <Style.Triggers>
+                            <Trigger Property="Text" Value="">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </StackPanel>
+
+        <controls:StatusMessageBar
+            Grid.Row="3"
+            Margin="0,12,0,0"
+            Message="{Binding StatusMessage, Mode=OneWay}"
+            IsError="{Binding IsStatusError}"
+            IconSource="../Resources/Icons/StatusError16.png" />
+    </Grid>
+</UserControl>

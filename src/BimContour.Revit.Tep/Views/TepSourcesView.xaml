@@ -1,0 +1,102 @@
+<UserControl
+    x:Class="BimContour.Revit.Tep.Views.TepSourcesView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:viewModel="clr-namespace:BimContour.Revit.Tep.ViewModels"
+    xmlns:tables="http://bimcontour.ru/revit/ui/tables"
+    xmlns:controls="http://bimcontour.ru/revit/ui/controls"
+    mc:Ignorable="d"
+    d:DataContext="{d:DesignInstance viewModel:TepSourcesTabViewModel}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <controls:UiResources />
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- The «Показано X из Y» counter on the right; the snapshot summary and warnings are in «i» hints. -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,6">
+            <TextBlock
+                x:Name="RowCounter"
+                DockPanel.Dock="Right"
+                VerticalAlignment="Center"
+                Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+            <controls:InfoHint
+                DockPanel.Dock="Right"
+                Margin="0,0,8,0"
+                VerticalAlignment="Center"
+                Hint="{Binding WarningsText}"
+                Visibility="{Binding HasWarnings, Converter={StaticResource BooleanToVisibilityConverter}}" />
+            <controls:InfoHint
+                DockPanel.Dock="Left"
+                Margin="0,0,8,0"
+                VerticalAlignment="Center"
+                HorizontalAlignment="Left"
+                Hint="{Binding SummaryText}"
+                Visibility="{Binding HasSummary, Converter={StaticResource BooleanToVisibilityConverter}}" />
+        </DockPanel>
+
+        <Grid Grid.Row="1">
+            <!-- The path column is the flexible one; the fixed widths of the other columns fit the
+                 default window width without a horizontal scroll. -->
+            <DataGrid
+                x:Name="SourcesGrid"
+                ItemsSource="{Binding Rows}"
+                AutoGenerateColumns="False"
+                CanUserAddRows="False"
+                CanUserSortColumns="True"
+                CanUserResizeColumns="True"
+                IsReadOnly="True"
+                SelectionMode="Single"
+                SelectionUnit="FullRow"
+                HeadersVisibility="Column"
+                ScrollViewer.CanContentScroll="True"
+                Style="{StaticResource FilterableTableStyle}"
+                tables:TableFiltering.CounterTarget="{Binding ElementName=RowCounter}">
+                <DataGrid.Columns>
+                    <DataGridTextColumn
+                        Binding="{Binding KindText}"
+                        Header="Активный/Связь"
+                        Width="130"
+                        tables:TableFiltering.FilterPath="KindText"
+                        tables:TableFiltering.ValuesOnly="True" />
+                    <DataGridTextColumn
+                        Binding="{Binding Title}"
+                        Header="Документ"
+                        Width="260"
+                        tables:TableFiltering.FilterPath="Title" />
+                    <DataGridTextColumn
+                        Binding="{Binding Path}"
+                        Header="Путь"
+                        Width="3*"
+                        tables:TableFiltering.FilterPath="Path" />
+                    <DataGridTextColumn
+                        Binding="{Binding ElementCount}"
+                        Header="Элементов"
+                        Width="100"
+                        tables:TableFiltering.FilterPath="ElementCount" />
+                    <DataGridTextColumn
+                        Binding="{Binding LevelCount}"
+                        Header="Уровней"
+                        Width="1*"
+                        tables:TableFiltering.FilterPath="LevelCount" />
+                </DataGrid.Columns>
+            </DataGrid>
+
+            <!-- Shown before the first run and when the table has no visible rows. -->
+            <controls:TableEmptyOverlay
+                IsEmpty="{Binding IsEmpty}"
+                Message="{Binding EmptyMessage}" />
+        </Grid>
+    </Grid>
+</UserControl>

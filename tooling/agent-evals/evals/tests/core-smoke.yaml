@@ -1,0 +1,22 @@
+# Смоук окружения: агент запускает юнит-тесты Core в контейнере и ничего не меняет.
+# Проверяет, что образ (dotnet SDK + Claude Code), копия репо и конвенции (AGENTS.md,
+# скиллы) работают вместе. Код менять не просят — просим только прогнать тесты.
+id: core-smoke
+description: Агент запускает юнит-тесты Core без изменений кода.
+suite: core-probe
+timeoutMs: 900000
+prompt: >
+  Это репозиторий Revit-плагинов (C#/.NET, bimcontour-plugins). Запусти юнит-тесты домена
+  без Revit и сообщи результат:
+  dotnet test tests/BimContour.Revit.LevelParameter.Core.Tests/BimContour.Revit.LevelParameter.Core.Tests.csproj -c Debug
+  Код не меняй.
+assert:
+  - type: exitCode
+    equals: 0
+  - type: noToolErrors
+verifier:
+  command: dotnet
+  args: [test, tests/BimContour.Revit.LevelParameter.Core.Tests/BimContour.Revit.LevelParameter.Core.Tests.csproj, -c, Debug]
+  timeoutMs: 300000
+  network:
+    mode: none

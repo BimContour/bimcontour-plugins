@@ -1,0 +1,81 @@
+<UserControl
+    x:Class="BimContour.Revit.ElementLength.Views.SettingsTabView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:viewModel="clr-namespace:BimContour.Revit.ElementLength.ViewModels"
+    xmlns:controls="http://bimcontour.ru/revit/ui/controls"
+    mc:Ignorable="d"
+    d:DataContext="{d:DesignInstance viewModel:SettingsTabViewModel}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <controls:UiResources />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <!-- Шаг 1. Параметр массы -->
+                <Border Style="{StaticResource StepBlockStyle}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <TextBlock
+                                Text="Шаг 1. Параметр массы"
+                                FontWeight="Bold"
+                                VerticalAlignment="Center"
+                                Margin="0,0,6,0" />
+                            <controls:InfoHint Hint="Параметр типа (Double), куда записывается масса погонного метра. По умолчанию предлагается общий параметр шаблона КМ — Demo_Масса погонного метра." />
+                        </StackPanel>
+                        <TextBlock Text="Параметр:" Margin="0,0,0,4" />
+                        <ComboBox
+                            ItemsSource="{Binding AvailableParameters}"
+                            IsEditable="True"
+                            Text="{Binding TargetParameterName, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Шаг 2. Включаемые категории -->
+                <Border Style="{StaticResource StepBlockStyle}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <TextBlock
+                                Text="Шаг 2. Включаемые категории"
+                                FontWeight="Bold"
+                                VerticalAlignment="Center"
+                                Margin="0,0,6,0" />
+                            <controls:InfoHint Hint="Группируются элементы только отмеченных категорий. По умолчанию отмечена «Каркас несущий»." />
+                        </StackPanel>
+                        <DockPanel>
+                            <Button
+                                DockPanel.Dock="Right"
+                                Content="Выбрать…"
+                                Padding="10,2"
+                                Command="{Binding EditCategoriesCommand}" />
+                            <TextBlock
+                                Text="{Binding IncludedCategoriesSummary}"
+                                VerticalAlignment="Center"
+                                Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Статус: только ошибки загрузки настроек. -->
+        <controls:StatusMessageBar
+            Grid.Row="1"
+            Margin="0,12,0,0"
+            Message="{Binding StatusMessage, Mode=OneWay}"
+            IsError="{Binding IsStatusError}"
+            IconSource="../Resources/Icons/StatusError16.png" />
+    </Grid>
+</UserControl>

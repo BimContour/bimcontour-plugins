@@ -1,0 +1,194 @@
+<UserControl
+    x:Class="BimContour.Revit.ParameterValidator.Views.SettingsTabView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:viewModel="clr-namespace:BimContour.Revit.ParameterValidator.ViewModels"
+    xmlns:controls="http://bimcontour.ru/revit/ui/controls"
+    mc:Ignorable="d"
+    d:DataContext="{d:DesignInstance viewModel:SettingsTabViewModel}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <controls:UiResources />
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- The content grid is at least as tall as the visible area, so the category list
+             stretches over the whole window content; when the list does not fit, the outer
+             ScrollViewer scrolls the whole tab (an internal list scrollbar would fight it). -->
+        <ScrollViewer
+            x:Name="TabScroll"
+            Grid.Row="0"
+            VerticalScrollBarVisibility="Auto">
+            <Grid MinHeight="{Binding ViewportHeight, ElementName=TabScroll}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0">
+                    <!-- Шаг 1. Таблица -->
+                    <Border Style="{StaticResource StepBlockStyle}">
+                        <StackPanel>
+                            <TextBlock Text="Шаг 1. Таблица BIM" FontWeight="Bold" Margin="0,0,0,6" />
+                            <TextBlock Text="Таблица по заполнению BIM-модели (.xlsx):" Margin="0,0,0,4" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox
+                                    Grid.Column="0"
+                                    Text="{Binding TableFilePath, UpdateSourceTrigger=PropertyChanged}"
+                                    VerticalAlignment="Center" />
+                                <Button
+                                    Grid.Column="1"
+                                    Content="Выбрать файл…"
+                                    Command="{Binding BrowseTableCommand}"
+                                    Margin="8,0,0,0"
+                                    Padding="10,4" />
+                                <Button
+                                    Grid.Column="2"
+                                    Content="Загрузить таблицу"
+                                    Command="{Binding LoadTableCommand}"
+                                    Margin="8,0,0,0"
+                                    Padding="10,4" />
+                            </Grid>
+
+                            <StackPanel
+                                Margin="0,10,0,0"
+                                Visibility="{Binding HasTableSummary, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                <TextBlock Text="{Binding TableSummary}" TextWrapping="Wrap" />
+                                <ItemsControl ItemsSource="{Binding ParametersWithValues}" Margin="0,6,0,0">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock
+                                                Text="{Binding}"
+                                                TextWrapping="Wrap"
+                                                FontSize="11"
+                                                Margin="0,1"
+                                                Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <StackPanel
+                                    Margin="0,8,0,0"
+                                    Visibility="{Binding HasWarnings, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                    <TextBlock Text="Предупреждения таблицы:" FontWeight="SemiBold" Margin="0,0,0,2" />
+                                    <ItemsControl ItemsSource="{Binding TableWarnings}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock
+                                                    Text="{Binding}"
+                                                    TextWrapping="Wrap"
+                                                    FontSize="11"
+                                                    Margin="0,1"
+                                                    Foreground="{DynamicResource SystemFillColorCautionBrush}" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Шаг 2. Параметр кода -->
+                    <Border Style="{StaticResource StepBlockStyle}">
+                        <StackPanel>
+                            <TextBlock Text="Шаг 2. Параметр кода" FontWeight="Bold" Margin="0,0,0,6" />
+                            <TextBlock
+                                Text="Параметр типа, в котором хранится код классификатора:"
+                                Margin="0,0,0,4" />
+                            <TextBox Text="{Binding CodeParameterName, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Шаг 3. Коды-заглушки -->
+                    <Border Style="{StaticResource StepBlockStyle}">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                <TextBlock
+                                    Text="Шаг 3. Коды-заглушки"
+                                    FontWeight="Bold"
+                                    VerticalAlignment="Center"
+                                    Margin="0,0,6,0" />
+                                <controls:InfoHint Hint="Коды, допустимые для элементов любой категории: такой код не считается неверным, даже если его нет в таблице." />
+                            </StackPanel>
+                            <TextBlock Text="Допустимые коды:" Margin="0,0,0,4" />
+                            <TextBox
+                                Text="{Binding PlaceholderCodes, UpdateSourceTrigger=PropertyChanged}"
+                                ToolTip="Несколько кодов — через запятую, точку с запятой или пробел. По умолчанию 999; пустое поле отключает заглушки." />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Detail components («Элементы узлов», OST_DetailComponents) are annotation
+                         elements: the analysis skips them unless this option is on. -->
+                    <Border Style="{StaticResource StepBlockStyle}">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                <TextBlock
+                                    Text="Элементы узлов"
+                                    FontWeight="Bold"
+                                    VerticalAlignment="Center"
+                                    Margin="0,0,6,0" />
+                                <controls:InfoHint Hint="Элементы узлов (2D-детали, категория «Элементы узлов») — аннотации: в проверку по умолчанию не входят. Включите, чтобы проверять у них код и обязательные параметры." />
+                            </StackPanel>
+                            <CheckBox
+                                Content="Проверять элементы узлов"
+                                IsChecked="{Binding ValidateDetailComponents, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                        <TextBlock
+                            Text="Кроме категорий:"
+                            FontWeight="Bold"
+                            VerticalAlignment="Center"
+                            Margin="0,0,6,0" />
+                        <controls:InfoHint Hint="Отмеченные категории не проверяются. Служебные категории (связи, оси, уровни, импорт) пропускаются всегда." />
+                    </StackPanel>
+                </StackPanel>
+
+                <ListBox
+                    Grid.Row="1"
+                    ItemsSource="{Binding Categories}"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    ScrollViewer.VerticalScrollBarVisibility="Auto">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Padding" Value="0" />
+                            <Setter Property="Margin" Value="0,1" />
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <CheckBox
+                                IsChecked="{Binding IsExcluded, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                Content="{Binding Name}" />
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+        </ScrollViewer>
+
+        <controls:StatusMessageBar
+            Grid.Row="1"
+            Margin="0,12,0,0"
+            Message="{Binding StatusMessage, Mode=OneWay}"
+            IsError="{Binding IsStatusError}"
+            IsBusy="{Binding IsBusy}" />
+    </Grid>
+</UserControl>

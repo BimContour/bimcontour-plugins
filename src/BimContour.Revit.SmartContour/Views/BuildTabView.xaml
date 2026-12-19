@@ -1,0 +1,161 @@
+<UserControl
+    x:Class="BimContour.Revit.SmartContour.Views.BuildTabView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:viewModel="clr-namespace:BimContour.Revit.SmartContour.ViewModels"
+    xmlns:controls="http://bimcontour.ru/revit/ui/controls"
+    mc:Ignorable="d"
+    d:DataContext="{d:DesignInstance viewModel:BuildTabViewModel}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <controls:UiResources />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+                <!-- Инструмент 1: плотный контур обрезки вокруг содержимого плана. -->
+                <Border Style="{StaticResource StepBlockStyle}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <TextBlock
+                                Text="Обрезка вида по содержимому"
+                                FontWeight="Bold"
+                                VerticalAlignment="Center"
+                                Margin="0,0,6,0" />
+                            <controls:InfoHint Hint="Строит плотный прямоугольный контур вокруг видимого содержимого плана и применяет его как область подрезки вида. Разрозненные элементы соединяются тонкими перемычками." />
+                        </StackPanel>
+                        <TextBlock
+                            TextWrapping="Wrap"
+                            Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                            Margin="0,0,0,10"
+                            Text="В контур попадают видимые элементы, пересекающие полосу сечения вида, и, по желанию, габариты помещений. Мебель, антураж и линии не учитываются. Контур строится по сетке покрытия: близкие грани сливаются, короткие ступеньки убираются, а разнесённые группы соединяются перемычками — Revit принимает только один замкнутый контур обрезки." />
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <CheckBox
+                                Content="Учитывать помещения"
+                                VerticalAlignment="Center"
+                                IsChecked="{Binding CropIncludeRooms, Mode=TwoWay}" />
+                            <controls:InfoHint Hint="Помещения добавляются по своим габаритам, даже если их категория скрыта на виде. Выключено — контур строится только по видимым элементам." />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                            <CheckBox
+                                Content="Только выделенные элементы"
+                                VerticalAlignment="Center"
+                                IsChecked="{Binding CropSelectedOnly, Mode=TwoWay}" />
+                            <controls:InfoHint Hint="Включено — контур строится по выделению; пустое выделение даёт ошибку. Выключено — по всему видимому содержимому вида." />
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <TextBlock Text="Отступ наружу, мм:" VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <controls:InfoHint Hint="На сколько контур отодвигается от габаритов содержимого. По умолчанию 300 мм." />
+                        </StackPanel>
+                        <TextBox
+                            Width="120"
+                            HorizontalAlignment="Left"
+                            Margin="0,0,0,10"
+                            Text="{Binding CropPaddingMillimeters, UpdateSourceTrigger=PropertyChanged}" />
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <TextBlock Text="Допуск слияния граней, мм:" VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <controls:InfoHint Hint="Грани, отстоящие не более чем на допуск, стягиваются к одной координате: зазоры закрываются, короткие ступеньки исчезают. По умолчанию 100 мм." />
+                        </StackPanel>
+                        <TextBox
+                            Width="120"
+                            HorizontalAlignment="Left"
+                            Margin="0,0,0,10"
+                            Text="{Binding CropMergeToleranceMillimeters, UpdateSourceTrigger=PropertyChanged}" />
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <TextBlock Text="Мин. длина ребра, мм:" VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <controls:InfoHint Hint="Рёбра короче порога убираются слиянием наружу. По умолчанию 300 мм; 0 — не убирать." />
+                        </StackPanel>
+                        <TextBox
+                            Width="120"
+                            HorizontalAlignment="Left"
+                            Margin="0,0,0,12"
+                            Text="{Binding CropMinEdgeMillimeters, UpdateSourceTrigger=PropertyChanged}" />
+
+                        <Button
+                            Content="Построить обрезку"
+                            Command="{Binding BuildCropCommand}"
+                            Padding="14,6"
+                            HorizontalAlignment="Left" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Инструмент 2: общий контур объединения перекрытий. -->
+                <Border Style="{StaticResource StepBlockStyle}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <TextBlock
+                                Text="Общий контур перекрытий"
+                                FontWeight="Bold"
+                                VerticalAlignment="Center"
+                                Margin="0,0,6,0" />
+                            <controls:InfoHint Hint="Объединяет контуры перекрытий выделения (или активного уровня), находит внутренние рёбра и проёмы и создаёт линии периметра на плане." />
+                        </StackPanel>
+                        <TextBlock
+                            TextWrapping="Wrap"
+                            Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                            Margin="0,0,0,10"
+                            Text="Если перекрытия выделены — берутся они; иначе все перекрытия активного уровня. Рёбра плит дробятся в точках пересечения, покрытые части уходят во внутренние рёбра, свободные сшиваются в замкнутые обходы, а смежные коллинеарные стороны объединяются в одну линию. Проёмы сохраняются как отдельные контуры. Линии создаются на активном плане в стилях BimContour_Контур и BimContour_Контур_внутренние." />
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <CheckBox
+                                Content="Учитывать проёмы"
+                                VerticalAlignment="Center"
+                                IsChecked="{Binding UnionIncludeHoles, Mode=TwoWay}" />
+                            <controls:InfoHint Hint="Выключено — перекрытие считается сплошным, проёмы в контур не попадают." />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <CheckBox
+                                Content="Показывать внутренние рёбра"
+                                VerticalAlignment="Center"
+                                IsChecked="{Binding UnionShowInnerEdges, Mode=TwoWay}" />
+                            <controls:InfoHint Hint="Дополнительно рисует покрытые части рёбер (стыки плит) отдельным стилем. По умолчанию выключено." />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <CheckBox
+                                Content="Создавать линии на виде"
+                                VerticalAlignment="Center"
+                                IsChecked="{Binding UnionCreateLines, Mode=TwoWay}" />
+                            <controls:InfoHint Hint="Выключено — контур только рассчитывается и показывается в таблице, модель не меняется." />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                            <CheckBox
+                                Content="Удалять прошлые линии"
+                                VerticalAlignment="Center"
+                                IsChecked="{Binding UnionRemovePreviousLines, Mode=TwoWay}" />
+                            <controls:InfoHint Hint="Перед построением удаляет линии того же стиля на активном виде, чтобы повторный запуск не оставлял дубли." />
+                        </StackPanel>
+
+                        <Button
+                            Content="Построить контур"
+                            Command="{Binding BuildUnionCommand}"
+                            Padding="14,6"
+                            HorizontalAlignment="Left" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <controls:StatusMessageBar
+            Grid.Row="1"
+            Margin="0,12,0,0"
+            Message="{Binding StatusMessage, Mode=OneWay}"
+            IsError="{Binding IsStatusError}"
+            IsBusy="{Binding IsBusy}"
+            IconSource="../Resources/Icons/StatusError16.png" />
+    </Grid>
+</UserControl>

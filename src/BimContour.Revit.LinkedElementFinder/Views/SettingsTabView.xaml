@@ -1,0 +1,116 @@
+<UserControl
+    x:Class="BimContour.Revit.LinkedElementFinder.Views.SettingsTabView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:viewModel="clr-namespace:BimContour.Revit.LinkedElementFinder.ViewModels"
+    xmlns:controls="http://bimcontour.ru/revit/ui/controls"
+    mc:Ignorable="d"
+    d:DataContext="{d:DesignInstance viewModel:SettingsTabViewModel}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <controls:UiResources />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <Border Style="{StaticResource StepBlockStyle}">
+                    <StackPanel>
+                        <TextBlock Text="3D-вид" FontWeight="Bold" Margin="0,0,0,8" />
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="220" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Имя 3D-вида:" VerticalAlignment="Center" />
+                            <TextBox
+                                Grid.Column="1"
+                                Width="260"
+                                Text="{Binding ViewName, UpdateSourceTrigger=LostFocus}"
+                                VerticalContentAlignment="Center"
+                                ToolTip="Базовое имя вида, в котором показываются результаты поиска" />
+                        </Grid>
+                        <CheckBox
+                            Content="Отдельный вид на каждый элемент"
+                            IsChecked="{Binding OneViewPerElement}"
+                            Margin="0,0,0,6"
+                            ToolTip="Отдельный 3D-вид с боксом на каждый элемент; иначе общий вид переиспользуется и бокс следует за последним поиском" />
+                        <CheckBox
+                            Content="Открывать вид после поиска"
+                            IsChecked="{Binding OpenViewAfterSearch}" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource StepBlockStyle}">
+                    <StackPanel>
+                        <TextBlock Text="Секционный бокс" FontWeight="Bold" Margin="0,0,0,8" />
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="220" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Отступ бокса от элемента, мм:" VerticalAlignment="Center" />
+                            <TextBox
+                                Grid.Column="1"
+                                Width="120"
+                                Text="{Binding SectionBoxPaddingMm, UpdateSourceTrigger=LostFocus}"
+                                VerticalContentAlignment="Center" />
+                        </Grid>
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="220" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Минимальный размер бокса, мм:" VerticalAlignment="Center" />
+                            <TextBox
+                                Grid.Column="1"
+                                Width="120"
+                                Text="{Binding MinimumSectionExtentMm, UpdateSourceTrigger=LostFocus}"
+                                VerticalContentAlignment="Center"
+                                ToolTip="Защищает от вырожденного бокса вокруг точечных элементов" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource StepBlockStyle}">
+                    <StackPanel>
+                        <TextBlock Text="Отображение связей" FontWeight="Bold" Margin="0,0,0,8" />
+                        <CheckBox
+                            Content="Скрывать связи, в которых нет найденного элемента"
+                            IsChecked="{Binding HideOtherLinks}"
+                            Margin="0,0,0,6" />
+                        <CheckBox
+                            Content="Изолировать категорию найденного элемента"
+                            IsChecked="{Binding IsolateCategory}" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource StepBlockStyle}">
+                    <StackPanel>
+                        <TextBlock Text="Источники" FontWeight="Bold" Margin="0,0,0,8" />
+                        <CheckBox
+                            Content="Искать в текущем документе по умолчанию"
+                            IsChecked="{Binding IncludeHostDocumentByDefault}"
+                            ToolTip="Отмечать «Текущий документ» в таблице источников при открытии окна" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <controls:StatusMessageBar
+            Grid.Row="1"
+            Margin="0,10,0,0"
+            Message="{Binding StatusMessage, Mode=OneWay}"
+            IsError="{Binding IsError}"
+            IconSource="../Resources/Icons/StatusError16.png" />
+    </Grid>
+</UserControl>

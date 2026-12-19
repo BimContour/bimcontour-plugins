@@ -1,0 +1,302 @@
+{
+  "cases": [
+    {
+      "id": "жилой-дом-базовый",
+      "projectContext": "Жилой дом, конструктив: монолитный ж/б каркас, наружные стены из кирпича, плоская кровля.",
+      "positions": [
+        { "code": "01.01", "description": "Фундаментная плита монолитная" },
+        { "code": "01.02", "description": "Ленточный фундамент" },
+        { "code": "02.01", "description": "Колонна железобетонная" },
+        { "code": "02.02", "description": "Балка металлическая" },
+        { "code": "02.03", "description": "Связи и распорки стальные" },
+        { "code": "03.01", "description": "Стена наружная из кирпича" },
+        { "code": "03.02", "description": "Перегородка из ГКЛ" },
+        { "code": "04.01", "description": "Плита перекрытия монолитная" },
+        { "code": "05.01", "description": "Лестница монолитная" },
+        { "code": "06.01", "description": "Кровля плоская рулонная" },
+        { "code": "07.01", "description": "Окно ПВХ" },
+        { "code": "07.02", "description": "Дверь деревянная" }
+      ],
+      "descriptors": [
+        {
+          "elementId": 1,
+          "typeId": "wall-brick-380",
+          "category": "OST_Walls",
+          "categoryDisplayName": "Стены",
+          "familyName": "Базовая стена",
+          "typeName": "Кирпич 380 мм",
+          "materials": ["Кирпич керамический", "Раствор цементный"],
+          "levelName": "1 этаж",
+          "boundingBoxDims": "380 × 6000 × 3000 мм",
+          "elementName": "Стена Н1"
+        },
+        {
+          "elementId": 2,
+          "typeId": "wall-gkl-100",
+          "category": "OST_Walls",
+          "categoryDisplayName": "Стены",
+          "familyName": "Базовая стена",
+          "typeName": "ГКЛ 100 мм",
+          "materials": ["Гипсокартон"],
+          "levelName": "1 этаж",
+          "boundingBoxDims": "100 × 4200 × 3000 мм",
+          "elementName": "Перегородка П1"
+        },
+        {
+          "elementId": 3,
+          "typeId": "floor-mono-200",
+          "category": "OST_Floors",
+          "categoryDisplayName": "Перекрытия",
+          "familyName": "Перекрытие",
+          "typeName": "Монолитная плита 200 мм",
+          "materials": ["Бетон B25"],
+          "levelName": "2 этаж",
+          "boundingBoxDims": "6000 × 6000 × 200 мм",
+          "elementName": "Плита ПР2"
+        },
+        {
+          "elementId": 4,
+          "typeId": "col-rc-400",
+          "category": "OST_StructuralColumns",
+          "categoryDisplayName": "Несущие колонны",
+          "familyName": "ЖБ колонна",
+          "typeName": "Колонна 400×400 мм",
+          "materials": ["Бетон B25", "Арматура"],
+          "levelName": "1 этаж",
+          "boundingBoxDims": "400 × 400 × 3000 мм",
+          "elementName": "Колонна К1"
+        },
+        {
+          "elementId": 5,
+          "typeId": "beam-20k2",
+          "category": "OST_StructuralFraming",
+          "categoryDisplayName": "Каркас несущий",
+          "familyName": "Балка",
+          "typeName": "Двутавр 20К2",
+          "materials": ["Сталь С245"],
+          "levelName": "2 этаж",
+          "boundingBoxDims": "6000 × 200 × 200 мм",
+          "elementName": "Балка Б1"
+        },
+        {
+          "elementId": 6,
+          "typeId": "win-pvc-1500",
+          "category": "OST_Windows",
+          "categoryDisplayName": "Окна",
+          "familyName": "Окно",
+          "typeName": "Окно ПВХ 1500×1500 мм",
+          "materials": ["ПВХ профиль", "Стеклопакет"],
+          "levelName": "1 этаж",
+          "boundingBoxDims": "1500 × 1500 × 100 мм",
+          "hostName": "Стена Н1",
+          "elementName": "Окно О1"
+        },
+        {
+          "elementId": 7,
+          "typeId": "door-wood-900",
+          "category": "OST_Doors",
+          "categoryDisplayName": "Двери",
+          "familyName": "Дверь",
+          "typeName": "Дверь ДГ 900×2100 мм",
+          "materials": ["Дерево"],
+          "levelName": "1 этаж",
+          "boundingBoxDims": "900 × 2100 × 100 мм",
+          "hostName": "Перегородка П1",
+          "elementName": "Дверь Д1"
+        },
+        {
+          "elementId": 8,
+          "typeId": "stair-mono-01",
+          "category": "OST_Stairs",
+          "categoryDisplayName": "Лестницы",
+          "familyName": "Лестница",
+          "typeName": "Монолитная лестница ЛМ-1",
+          "materials": ["Бетон B25"],
+          "levelName": "1 этаж",
+          "boundingBoxDims": "2800 × 1500 × 3000 мм",
+          "elementName": "Лестница Л1"
+        },
+        {
+          "elementId": 9,
+          "typeId": "roof-flat-pk1",
+          "category": "OST_Roofs",
+          "categoryDisplayName": "Крыши",
+          "familyName": "Крыша",
+          "typeName": "Плоская кровля ПК-1",
+          "materials": ["ПВХ мембрана", "Утеплитель"],
+          "levelName": "Кровля",
+          "boundingBoxDims": "12000 × 8000 × 300 мм",
+          "elementName": "Кровля КР1"
+        },
+        {
+          "elementId": 10,
+          "typeId": "found-slab-500",
+          "category": "OST_StructuralFoundation",
+          "categoryDisplayName": "Конструктивные фундаменты",
+          "familyName": "Фундаментная плита",
+          "typeName": "Фундаментная плита 500 мм",
+          "materials": ["Бетон B30", "Арматура"],
+          "levelName": "Фундамент",
+          "boundingBoxDims": "12000 × 8000 × 500 мм",
+          "elementName": "Фундаментная плита ФП1"
+        }
+      ],
+      "expected": {
+        "1": "03.01",
+        "2": "03.02",
+        "3": "04.01",
+        "4": "02.01",
+        "5": "02.02",
+        "6": "07.01",
+        "7": "07.02",
+        "8": "05.01",
+        "9": "06.01",
+        "10": "01.01"
+      }
+    },
+    {
+      "id": "вне-объёма-расчёта",
+      "positions": [
+        { "code": "08.01.09", "description": "Лестничный марш ж/б монолитный — наклонный монолитный железобетонный марш с бетонными ступенями. Назначают только монолитным бетонным маршам." },
+        { "code": "08.01.10", "description": "Лестничная площадка ж/б монолитная — горизонтальная монолитная железобетонная плита между маршами." },
+        { "code": "10.01.02.02", "description": "Ограждение на плоской кровле — металлическое ограждение по периметру и перепадам плоской кровли. Назначают только ограждениям кровли." }
+      ],
+      "descriptors": [
+        {
+          "elementId": 100020,
+          "typeId": "stair-metal-plate",
+          "category": "OST_Stairs",
+          "categoryDisplayName": "Лестницы",
+          "familyName": "Системное семейство",
+          "typeName": "_Stair-Metal-Plate Stringer",
+          "currentTypeCode": "C",
+          "materials": ["Metal - Plate"],
+          "levelName": "Level 1",
+          "boundingBoxDims": "2.4 × 1.2 × 3.0 м",
+          "elementName": "Лестница"
+        },
+        {
+          "elementId": 100021,
+          "typeId": "railing-stair",
+          "category": "OST_StairsRailing",
+          "categoryDisplayName": "Ограждение",
+          "familyName": "Ограждение",
+          "typeName": "_IBC-Pipe-Plate Stringer (Extension None)",
+          "currentTypeCode": "C2010400",
+          "materials": ["Metal - Pipe"],
+          "levelName": "Level 1",
+          "boundingBoxDims": "1.2 × 0.1 × 1.0 м",
+          "elementName": "Ограждение"
+        },
+        {
+          "elementId": 100022,
+          "typeId": "demo-railing-a",
+          "category": "OST_StairsRailing",
+          "categoryDisplayName": "Ограждение",
+          "familyName": "Ограждение",
+          "typeName": "Demo_Railing_A",
+          "currentTypeCode": "C2010400",
+          "materials": ["Metal - Pipe"],
+          "levelName": "Level 1",
+          "boundingBoxDims": "1.2 × 0.1 × 1.0 м",
+          "elementName": "Перила"
+        }
+      ],
+      "expected": {
+        "100020": "999",
+        "100021": "999",
+        "100022": "999"
+      }
+    },
+    {
+      "id": "плита-покрытия-и-кровельный-пирог",
+      "positions": [
+        { "code": "08.01.07", "description": "Перекрытие/козырек/капитель ж/б монолитные — горизонтальные монолитные железобетонные конструкции: плиты перекрытий и покрытий, козырьки, капители. Назначают монолитным бетонным элементам, в том числе бетонным плитам покрытия в категории крыш." },
+        { "code": "10.01.01", "description": "Многослойная конструкция плоской кровли (основание, покрытие) — кровельный пирог: основание, пароизоляция, утеплитель, стяжка, гидроизоляционное покрытие и защитный слой. Назначают плоским кровлям с послойным пирогом; бетонная плита покрытия — не эта позиция." }
+      ],
+      "descriptors": [
+        {
+          "elementId": 100023,
+          "typeId": "demo-roof-concrete",
+          "category": "OST_Roofs",
+          "categoryDisplayName": "Крыши",
+          "familyName": "Системное семейство",
+          "typeName": "Demo_Roof_Concrete",
+          "currentTypeCode": "B1020",
+          "materials": ["Concrete - Cast In Situ"],
+          "levelName": "Roof",
+          "boundingBoxDims": "6.0 × 6.0 × 0.152 м",
+          "elementName": "Крыша",
+          "geometrySummary": "объём 5.47 м³; граней 6; толщина 152 мм; материалы граней: Concrete - Cast In Situ",
+          "structureSummary": "Несущий:Concrete - Cast In Situ 152 мм"
+        },
+        {
+          "elementId": 100024,
+          "typeId": "demo-roof-tpo",
+          "category": "OST_Roofs",
+          "categoryDisplayName": "Крыши",
+          "familyName": "Системное семейство",
+          "typeName": "Demo_Roof_TPO_Membrane",
+          "currentTypeCode": "B1020",
+          "materials": ["TPO Membrane", "Rigid Insulation", "Protection Board"],
+          "levelName": "Roof",
+          "boundingBoxDims": "6.0 × 6.0 × 0.152 м",
+          "elementName": "Крыша",
+          "geometrySummary": "объём 5.47 м³; граней 7; толщина 152 мм",
+          "structureSummary": "Основание:Металл 1 мм; Утепление:Rigid Insulation 127 мм; Гидроизоляция:TPO Membrane 2 мм; Защита:Protection Board 22 мм"
+        }
+      ],
+      "expected": {
+        "100023": "08.01.07",
+        "100024": "10.01.01"
+      }
+    },
+    {
+      "id": "стена-или-балка-соффит",
+      "positions": [
+        { "code": "08.01.08", "description": "Балка ж/б монолитная — горизонтальный или наклонный монолитный железобетонный элемент, перекрывающий пролёт и передающий нагрузку на колонны, пилоны или стены. К позиции относят монолитные балки, ригели и балки в составе стен. Назначают монолитным бетонным балкам в категориях несущего каркаса и стен." },
+        { "code": "09.02", "description": "Перегородки — вертикальные ненесущие ограждающие конструкции, разделяющие помещения в пределах этажа. Выполняются из кладки, гипсокартона или сборных систем и опираются на перекрытие. Назначают внутренним перегородкам в категории стен; несущие стены и витражи к этой позиции не относят." }
+      ],
+      "descriptors": [
+        {
+          "elementId": 100001,
+          "typeId": "demo-wall-soffit",
+          "category": "OST_Walls",
+          "categoryDisplayName": "Стены",
+          "familyName": "Системное семейство",
+          "typeName": "Demo_Wall_Soffit_Beam",
+          "currentTypeCode": "C1010145",
+          "materials": ["Concrete - Cast In Situ"],
+          "levelName": "L1",
+          "boundingBoxDims": "61.45 × 0.47 × 0.47 м",
+          "elementName": "Demo_Wall_Soffit_Beam",
+          "rooms": "Кухня / Коридор",
+          "elevationAboveLevel": "+2.50 м над отметкой уровня",
+          "geometrySummary": "объём 13.6 м³; граней 12; толщина 470 мм; материалы граней: Concrete - Cast In Situ",
+          "structureSummary": "Несущий:Concrete - Cast In Situ 470 мм"
+        },
+        {
+          "elementId": 100025,
+          "typeId": "demo-wall-partition",
+          "category": "OST_Walls",
+          "categoryDisplayName": "Стены",
+          "familyName": "Базовая стена",
+          "typeName": "Demo_Wall_Partition_2hr",
+          "currentTypeCode": "C1010145",
+          "materials": ["Gypsum Wall Board", "Metal Stud"],
+          "levelName": "L1",
+          "boundingBoxDims": "6.00 × 0.156 × 3.00 м",
+          "elementName": "Demo_Wall_Partition_2hr",
+          "rooms": "Офис / Коридор",
+          "elevationAboveLevel": "на отметке уровня",
+          "geometrySummary": "объём 2.8 м³; граней 12; толщина 156 мм; материалы граней: Gypsum Wall Board",
+          "structureSummary": "Отделка1:Gypsum Wall Board 16 мм; Несущий:Metal Stud 100 мм; Отделка1:Gypsum Wall Board 16 мм"
+        }
+      ],
+      "expected": {
+        "100001": "08.01.08",
+        "100025": "09.02"
+      }
+    }
+  ]
+}

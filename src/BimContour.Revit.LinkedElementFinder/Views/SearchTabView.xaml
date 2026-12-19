@@ -1,0 +1,194 @@
+<UserControl
+    x:Class="BimContour.Revit.LinkedElementFinder.Views.SearchTabView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:viewModel="clr-namespace:BimContour.Revit.LinkedElementFinder.ViewModels"
+    xmlns:tables="http://bimcontour.ru/revit/ui/tables"
+    xmlns:controls="http://bimcontour.ru/revit/ui/controls"
+    mc:Ignorable="d"
+    d:DataContext="{d:DesignInstance viewModel:SearchTabViewModel}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <controls:UiResources />
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <Border Style="{StaticResource StepBlockStyle}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <TextBlock
+                                Text="Шаг 1. Модели для поиска"
+                                FontWeight="Bold"
+                                VerticalAlignment="Center"
+                                Margin="0,0,6,0" />
+                            <controls:InfoHint Hint="Отметьте связанные модели, в которых нужно искать элементы. Не загруженную связь можно загрузить прямо из таблицы." />
+                        </StackPanel>
+                        <TextBlock
+                            x:Name="SourcesCounter"
+                            HorizontalAlignment="Right"
+                            Margin="0,0,2,4"
+                            Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        <DataGrid
+                            x:Name="SourcesTable"
+                            ItemsSource="{Binding Sources}"
+                            AutoGenerateColumns="False"
+                            CanUserAddRows="False"
+                            CanUserSortColumns="True"
+                            CanUserResizeColumns="True"
+                            IsReadOnly="True"
+                            SelectionMode="Single"
+                            SelectionUnit="FullRow"
+                            SelectedItem="{Binding SelectedSource, Mode=TwoWay}"
+                            HeadersVisibility="Column"
+                            MaxHeight="190"
+                            Style="{StaticResource FilterableTableStyle}"
+                            tables:TableFiltering.CounterTarget="{Binding ElementName=SourcesCounter}">
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Width="40" CanUserSort="False" CanUserResize="False">
+                                    <DataGridTemplateColumn.HeaderTemplate>
+                                        <DataTemplate>
+                                            <CheckBox
+                                                Checked="OnSelectAllSourcesChecked"
+                                                Unchecked="OnSelectAllSourcesUnchecked"
+                                                Style="{StaticResource TableHeaderCheckBoxStyle}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.HeaderTemplate>
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <CheckBox
+                                                IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                Style="{StaticResource TableCellCheckBoxStyle}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn
+                                    Binding="{Binding Name}"
+                                    Header="Имя"
+                                    Width="1*"
+                                    IsReadOnly="True"
+                                    tables:TableFiltering.FilterPath="Name" />
+                                <DataGridTextColumn
+                                    Binding="{Binding TypeLabel}"
+                                    Header="Тип"
+                                    Width="140"
+                                    IsReadOnly="True"
+                                    tables:TableFiltering.FilterPath="TypeLabel" />
+                                <DataGridTextColumn
+                                    Binding="{Binding StateLabel}"
+                                    Header="Состояние"
+                                    Width="130"
+                                    IsReadOnly="True"
+                                    tables:TableFiltering.FilterPath="StateLabel" />
+                                <DataGridTemplateColumn Header="Действие" Width="110" CanUserSort="False" tables:TableFiltering.FilterPath="ActionLabel">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button
+                                                Content="{Binding ActionLabel}"
+                                                Command="{Binding DataContext.LoadSourceCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                                                CommandParameter="{Binding}"
+                                                Padding="8,2"
+                                                HorizontalAlignment="Left"
+                                                Visibility="{Binding CanLoad, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                            <Button
+                                Content="Выбрать всё"
+                                Command="{Binding SelectAllSourcesCommand}"
+                                Padding="10,4"
+                                Margin="0,0,8,0" />
+                            <Button
+                                Content="Отключить всё"
+                                Command="{Binding SelectNoneSourcesCommand}"
+                                Padding="10,4"
+                                Margin="0,0,8,0" />
+                            <Button
+                                Content="Инвертировать"
+                                Command="{Binding InvertSourcesCommand}"
+                                Padding="10,4"
+                                Margin="0,0,8,0" />
+                            <Button
+                                Content="Загрузить связь"
+                                Command="{Binding LoadSelectedSourceCommand}"
+                                Padding="10,4" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource StepBlockStyle}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <TextBlock
+                                Text="Шаг 2. Id элементов"
+                                FontWeight="Bold"
+                                VerticalAlignment="Center"
+                                Margin="0,0,6,0" />
+                            <controls:InfoHint Hint="Числа через точку с запятой, запятую, пробел или перевод строки; диапазон записывается как 100-120; символ «#» перед числом игнорируется. За один поиск принимается до 1000 Id." />
+                        </StackPanel>
+                        <TextBox
+                            Height="140"
+                            Text="{Binding IdsText, UpdateSourceTrigger=PropertyChanged}"
+                            AcceptsReturn="True"
+                            TextWrapping="Wrap"
+                            VerticalScrollBarVisibility="Auto"
+                            VerticalContentAlignment="Top" />
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                            <Button
+                                Content="Вставить из буфера"
+                                Command="{Binding PasteCommand}"
+                                Padding="10,4"
+                                Margin="0,0,8,0" />
+                            <Button
+                                Content="Очистить"
+                                Command="{Binding ClearCommand}"
+                                Padding="10,4" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                    <Button
+                        Content="Указать в модели"
+                        Command="{Binding PickInModelCommand}"
+                        Padding="12,6"
+                        Margin="0,0,8,0"
+                        ToolTip="Скрыть окно, указать элемент в связанной модели и получить его Id" />
+                    <Button
+                        Content="Найти и показать в 3D"
+                        Command="{Binding FindAndShowCommand}"
+                        Padding="12,6"
+                        Margin="0,0,8,0" />
+                    <Button Content="Найти" Command="{Binding FindCommand}" Padding="12,6" />
+                </StackPanel>
+                <TextBlock
+                    Text="{Binding PickedElementMessage}"
+                    TextWrapping="Wrap"
+                    Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <controls:StatusMessageBar
+            Grid.Row="1"
+            Margin="0,10,0,0"
+            Message="{Binding StatusMessage, Mode=OneWay}"
+            IsError="{Binding IsError}"
+            IsBusy="{Binding IsBusy}"
+            IconSource="../Resources/Icons/StatusError16.png" />
+    </Grid>
+</UserControl>

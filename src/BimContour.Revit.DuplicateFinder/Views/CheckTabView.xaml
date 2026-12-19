@@ -1,0 +1,145 @@
+<UserControl
+    x:Class="BimContour.Revit.DuplicateFinder.Views.CheckTabView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:viewModel="clr-namespace:BimContour.Revit.DuplicateFinder.ViewModels"
+    xmlns:controls="http://bimcontour.ru/revit/ui/controls"
+    mc:Ignorable="d"
+    d:DataContext="{d:DesignInstance viewModel:CheckTabViewModel}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <controls:UiResources />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Style="{StaticResource StepBlockStyle}">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                    <TextBlock
+                        Text="Шаг 1. Категории элементов"
+                        FontWeight="Bold"
+                        VerticalAlignment="Center"
+                        Margin="0,0,6,0" />
+                    <controls:InfoHint Hint="Проверяются экземпляры выбранных категорий по всему документу. По умолчанию отмечены рекомендуемые — модельные категории с материальными объёмами, кроме служебных." />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <Button
+                        Content="Выбрать категории…"
+                        Command="{Binding SelectCategoriesCommand}"
+                        Padding="10,4"
+                        Margin="0,0,10,0"
+                        ToolTip="Модельные категории документа: поиск по имени и флажки. Категории, отмеченные в настройках, но отсутствующие в документе, пропускаются." />
+                    <TextBlock
+                        Text="{Binding CategoriesSummary}"
+                        VerticalAlignment="Center"
+                        TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Row="1" Style="{StaticResource StepBlockStyle}" Margin="0,10,0,0">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                    <TextBlock
+                        Text="Шаг 2. Допуск и правило сравнения"
+                        FontWeight="Bold"
+                        VerticalAlignment="Center"
+                        Margin="0,0,6,0" />
+                    <controls:InfoHint Hint="Плагин сравнивает габариты элементов одной категории: дубль — если смещение центров и разница габаритов по каждой оси не больше допуска. Найденные группы — на вкладке «Результаты»." />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                    <TextBlock
+                        Text="Допуск, мм:"
+                        VerticalAlignment="Center"
+                        Margin="0,0,8,0" />
+                    <TextBox
+                        Width="90"
+                        VerticalContentAlignment="Center"
+                        ToolTip="От 1 до 1000 мм. 20 мм ловит дубли контур в контур и небольшой сдвиг; большее значение нужно для элементов разных семейств с похожими габаритами."
+                        Text="{Binding ToleranceMm, UpdateSourceTrigger=LostFocus}" />
+                </StackPanel>
+                <CheckBox
+                    Content="Только в одном хост-элементе"
+                    ToolTip="Пара сравнивается, только если у обоих элементов один и тот же хост (FamilyInstance.Host): для двери — стена, для балки — уровень. Если хост не читается — сравнивается геометрия."
+                    IsChecked="{Binding SameHostWallOnly, UpdateSourceTrigger=PropertyChanged}" />
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Row="2" Style="{StaticResource StepBlockStyle}" Margin="0,10,0,0">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                    <TextBlock
+                        Text="Шаг 3. Код классификатора и вложенные элементы"
+                        FontWeight="Bold"
+                        VerticalAlignment="Center"
+                        Margin="0,0,6,0" />
+                    <controls:InfoHint Hint="Ведомости собираются по коду классификатора: если код общего вложенного элемента (shared nested) совпадает с кодом родителя, объём задваивается — плагин помечает родителя «Основной», вложенный — «Дубль»." />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                    <TextBlock
+                        Text="Параметр кода:"
+                        VerticalAlignment="Center"
+                        Margin="0,0,8,0" />
+                    <TextBox
+                        Width="240"
+                        VerticalContentAlignment="Center"
+                        ToolTip="Имя параметра кода. Значение читается с типа элемента, затем с экземпляра."
+                        Text="{Binding CodeParameterName, UpdateSourceTrigger=LostFocus}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                    <TextBlock
+                        Text="Коды-исключения:"
+                        VerticalAlignment="Center"
+                        Margin="0,0,8,0" />
+                    <TextBox
+                        Width="240"
+                        VerticalContentAlignment="Center"
+                        ToolTip="Через запятую. Пары с этими кодами не считаются вложенными дублями. По умолчанию 999 — заглушка «не классифицировано»."
+                        Text="{Binding ExcludedCodes, UpdateSourceTrigger=LostFocus}" />
+                </StackPanel>
+                <CheckBox
+                    Content="Проверять вложенные элементы по коду"
+                    ToolTip="Выключите, если вложенные элементы с тем же кодом в вашей модели считаются нормой."
+                    IsChecked="{Binding DetectNestedByCode, UpdateSourceTrigger=PropertyChanged}" />
+                <CheckBox
+                    Content="Основным считать элемент с заполненным кодом"
+                    Margin="0,6,0,0"
+                    ToolTip="Если у элементов группы код классификатора заполнен не у всех, «Основным» (который остаётся при удалении) считается элемент с кодом. Если код заполнен у всех или ни у кого — элемент с наименьшим читаемым Id. Для вложенных элементов основной — родитель."
+                    IsChecked="{Binding PreferFilledCodeAsPrimary, UpdateSourceTrigger=PropertyChanged}" />
+            </StackPanel>
+        </Border>
+
+        <Button
+            Grid.Row="3"
+            Margin="0,12,0,0"
+            HorizontalAlignment="Left"
+            Content="Проверить"
+            Command="{Binding RunCheckCommand}"
+            ToolTip="Сканируется весь документ, а не только активный вид."
+            Padding="20,8"
+            FontSize="16"
+            FontWeight="SemiBold" />
+
+        <controls:StatusMessageBar
+            Grid.Row="5"
+            Margin="0,10,0,0"
+            Message="{Binding StatusMessage, Mode=OneWay}"
+            IsError="{Binding IsError}"
+            IsBusy="{Binding IsBusy}"
+            IconSource="../Resources/Icons/StatusError16.png" />
+    </Grid>
+</UserControl>

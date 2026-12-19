@@ -1,0 +1,171 @@
+<UserControl
+    x:Class="BimContour.Revit.SmartMarks.Views.PlaceTabView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:viewModel="clr-namespace:BimContour.Revit.SmartMarks.ViewModels"
+    xmlns:controls="http://bimcontour.ru/revit/ui/controls"
+    mc:Ignorable="d"
+    d:DataContext="{d:DesignInstance viewModel:PlaceTabViewModel}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <controls:UiResources />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+                <Border Style="{StaticResource StepBlockStyle}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <TextBlock
+                                Text="Марка и режим"
+                                FontWeight="Bold"
+                                VerticalAlignment="Center"
+                                Margin="0,0,6,0" />
+                            <controls:InfoHint Hint="Тип марки задаёт её видимый габарит и стиль. Режим «Умная расстановка» сначала ищет свободное место в помещении, затем в соседнем помещении или снаружи с выноской." />
+                        </StackPanel>
+
+                        <TextBlock Text="Тип марки помещения:" Margin="0,0,0,4" />
+                        <ComboBox
+                            Width="420"
+                            HorizontalAlignment="Left"
+                            Margin="0,0,0,10"
+                            ItemsSource="{Binding TagTypes}"
+                            DisplayMemberPath="DisplayName"
+                            SelectedItem="{Binding SelectedTagType, Mode=TwoWay}" />
+
+                        <TextBlock Text="Режим размещения:" Margin="0,0,0,4" />
+                        <ComboBox
+                            Width="420"
+                            HorizontalAlignment="Left"
+                            SelectedIndex="{Binding ModeIndex, Mode=TwoWay}">
+                            <ComboBoxItem Content="Умная расстановка" />
+                            <ComboBoxItem Content="Только внутри помещения" />
+                            <ComboBoxItem Content="Только снаружи с выноской" />
+                        </ComboBox>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource StepBlockStyle}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <TextBlock
+                                Text="Зазоры"
+                                FontWeight="Bold"
+                                VerticalAlignment="Center"
+                                Margin="0,0,6,0" />
+                            <controls:InfoHint Hint="Марка не должна пересекать элементы. Зазор до стены — желаемое расстояние, к нему planner стремится; допуск препятствия увеличивает габарит элемента, чтобы марка не встала вплотную." />
+                        </StackPanel>
+
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="360" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Желаемый зазор до стены, мм:" Margin="0,0,0,4" />
+                                <TextBox Text="{Binding DesiredClearanceMillimeters, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                            <controls:InfoHint Grid.Column="1" VerticalAlignment="Bottom" Margin="8,0,0,4" Hint="По умолчанию 100 мм. В узком помещении берётся максимально достижимый зазор." />
+                        </Grid>
+
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="360" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Допуск препятствия, мм:" Margin="0,0,0,4" />
+                                <TextBox Text="{Binding ObstacleMarginMillimeters, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                            <controls:InfoHint Grid.Column="1" VerticalAlignment="Bottom" Margin="8,0,0,4" Hint="На сколько увеличивается габарит видимого элемента при проверке пересечения. По умолчанию 50 мм." />
+                        </Grid>
+
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="360" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Зазор между марками, мм:" Margin="0,0,0,4" />
+                                <TextBox Text="{Binding TagMarginMillimeters, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                            <controls:InfoHint Grid.Column="1" VerticalAlignment="Bottom" Margin="8,0,0,4" Hint="Минимальное расстояние между головами двух марок. По умолчанию 100 мм." />
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="360" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Начальный отступ наружу, мм:" Margin="0,0,0,4" />
+                                <TextBox Text="{Binding OutsideOffsetMillimeters, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                            <controls:InfoHint Grid.Column="1" VerticalAlignment="Bottom" Margin="8,0,0,4" Hint="Сколько отступить от внешнего края помещения, прежде чем выталкивать марку дальше до свободного места. По умолчанию 300 мм." />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource StepBlockStyle}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <TextBlock
+                                Text="Свободное место"
+                                FontWeight="Bold"
+                                VerticalAlignment="Center"
+                                Margin="0,0,6,0" />
+                            <controls:InfoHint Hint="Если внутри помещения места нет, марка может уйти в соседнее помещение той же квартиры или за границу вида. В обоих случаях добавляется прямая выноска к исходному помещению." />
+                        </StackPanel>
+
+                        <CheckBox
+                            Content="Разрешать вынос марки за пределы помещения"
+                            IsChecked="{Binding AllowOutside, Mode=TwoWay}"
+                            Margin="0,0,0,6" />
+                        <CheckBox
+                            Content="Разрешать перенос в соседнее помещение"
+                            IsChecked="{Binding AllowNeighbor, Mode=TwoWay}"
+                            Margin="0,0,0,6" />
+                        <CheckBox
+                            Content="Переносить существующие марки выбранного типа"
+                            IsChecked="{Binding MoveExistingTags, Mode=TwoWay}"
+                            Margin="0,0,0,6" />
+                        <CheckBox
+                            Content="Создавать марки для помещений без марки"
+                            IsChecked="{Binding CreateMissingTags, Mode=TwoWay}" />
+                    </StackPanel>
+                </Border>
+
+                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                    <Button
+                        Content="Расставить марки"
+                        Command="{Binding PlaceCommand}"
+                        Padding="16,7"
+                        Margin="0,0,8,0" />
+                    <Button
+                        Content="Проверить без изменений"
+                        Command="{Binding CheckCommand}"
+                        Padding="16,7" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+
+        <controls:StatusMessageBar
+            Grid.Row="1"
+            Margin="0,12,0,0"
+            Message="{Binding StatusMessage, Mode=OneWay}"
+            IsError="{Binding IsStatusError}"
+            IsBusy="{Binding IsBusy}"
+            IconSource="../Resources/Icons/StatusError16.png" />
+    </Grid>
+</UserControl>

@@ -1,0 +1,273 @@
+<UserControl
+    x:Class="BimContour.Revit.Tep.Views.TepPositionsView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:viewModel="clr-namespace:BimContour.Revit.Tep.ViewModels"
+    xmlns:tables="http://bimcontour.ru/revit/ui/tables"
+    xmlns:controls="http://bimcontour.ru/revit/ui/controls"
+    mc:Ignorable="d"
+    d:DataContext="{d:DesignInstance viewModel:TepPositionsTabViewModel}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <controls:UiResources />
+            </ResourceDictionary.MergedDictionaries>
+            <!-- StaticResource in a UserControl is resolved before the control joins the window
+                 tree, so a converter defined in the window resources would not be found here. -->
+            <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Run, copy and clean actions; the summary of the run lives in the «i» hint, not in window text. -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,4">
+            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                <Button
+                    Content="Рассчитать"
+                    Command="{Binding CalculateCommand}"
+                    Padding="14,6"
+                    Margin="0,0,8,0"
+                    ToolTip="Читает активный документ и загруженные связи, считает все позиции каталога. В модель ничего не записывается." />
+                <Button
+                    Content="Копировать"
+                    Command="{Binding CopyReportCommand}"
+                    Padding="14,6"
+                    Margin="0,0,8,0"
+                    ToolTip="Копирует таблицу показателей в буфер обмена: вставляется в Excel колонками." />
+                <Button
+                    Content="Построить все проверочные элементы"
+                    Command="{Binding BuildAllElementsCommand}"
+                    Padding="14,6"
+                    Margin="0,0,8,0"
+                    ToolTip="Строит в активном документе все проверочные элементы по данным расчёта: стены периметра НЧ/ПЧ, стены площади поверхности, объёмы этажей и проверочные площади по контурам — по выбранным методам позиций. Модель иначе не меняется; удаляются кнопкой «Удалить построенные элементы», подробности — во вкладке «Результаты»." />
+                <Button
+                    Content="Удалить построенные элементы"
+                    Command="{Binding RemoveContoursCommand}"
+                    Padding="14,6"
+                    Margin="0,0,8,0"
+                    ToolTip="Удаляет все проверочные элементы плагина в активном документе: стены периметра и площади поверхности, объёмы этажей и проверочные площади. Ваши собственные элементы не затрагиваются; подробности — во вкладке «Результаты»." />
+                <TextBlock
+                    Text="Корпус:"
+                    VerticalAlignment="Center"
+                    Margin="16,0,6,0"
+                    Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                    Visibility="{Binding HasCorpora, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                <ComboBox
+                    MinWidth="230"
+                    VerticalAlignment="Center"
+                    ItemsSource="{Binding Corpora}"
+                    SelectedItem="{Binding SelectedCorpus, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                    IsEnabled="{Binding CanSwitchCorpus}"
+                    Visibility="{Binding HasCorpora, Converter={StaticResource BooleanToVisibilityConverter}}"
+                    ToolTip="У каждого корпуса свои ТЭП (параметр Demo_Номер корпуса). Переключение корпуса пересчитывает показатели по уже прочитанной модели." />
+                <ProgressBar
+                    Width="140"
+                    Height="4"
+                    Margin="12,0,0,0"
+                    VerticalAlignment="Center"
+                    IsIndeterminate="True"
+                    Visibility="{Binding IsBusy, Converter={StaticResource BooleanToVisibilityConverter}}" />
+            </StackPanel>
+            <controls:InfoHint
+                DockPanel.Dock="Right"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Center"
+                Hint="{Binding SummaryText}"
+                Visibility="{Binding HasSummary, Converter={StaticResource BooleanToVisibilityConverter}}" />
+        </DockPanel>
+
+        <!-- The «Показано X из Y» counter on the right; the snapshot warnings open in the «i» hint. -->
+        <DockPanel Grid.Row="1" Margin="0,0,0,6">
+            <TextBlock
+                x:Name="RowCounter"
+                DockPanel.Dock="Right"
+                VerticalAlignment="Top"
+                Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+            <controls:InfoHint
+                DockPanel.Dock="Right"
+                Margin="0,0,8,0"
+                VerticalAlignment="Top"
+                HorizontalAlignment="Right"
+                Hint="{Binding WarningsText}"
+                Visibility="{Binding HasWarnings, Converter={StaticResource BooleanToVisibilityConverter}}" />
+        </DockPanel>
+
+        <Grid Grid.Row="2">
+            <!-- Fixed starting widths sized for the real content; the title column and the method column
+                 are star-sized, the rightmost one takes the remaining width as 1* (see BimContour.Revit.Ui
+                 LastColumnFill). The fixed sum fits the default window width without a horizontal scroll.
+                 A width the user drags sticks: the platform persists user-dragged widths per column
+                 header. Headers stay strings, so the filter popup shows the column name. -->
+            <DataGrid
+                x:Name="PositionsGrid"
+                ItemsSource="{Binding Rows}"
+                SelectedItem="{Binding SelectedPosition, Mode=TwoWay}"
+                AutoGenerateColumns="False"
+                CanUserAddRows="False"
+                CanUserSortColumns="True"
+                CanUserResizeColumns="True"
+                IsReadOnly="True"
+                SelectionMode="Single"
+                SelectionUnit="FullRow"
+                HeadersVisibility="Column"
+                ScrollViewer.CanContentScroll="True"
+                Style="{StaticResource FilterableTableStyle}"
+                tables:TableFiltering.CounterTarget="{Binding ElementName=RowCounter}">
+                <DataGrid.Columns>
+                    <DataGridTextColumn
+                        Binding="{Binding Number}"
+                        Header="№"
+                        Width="40"
+                        tables:TableFiltering.FilterPath="Number" />
+                    <DataGridTemplateColumn
+                        Header="Наименование"
+                        Width="*"
+                        SortMemberPath="Title"
+                        tables:TableFiltering.FilterPath="Title">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock
+                                    Text="{Binding Title}"
+                                    TextTrimming="CharacterEllipsis"
+                                    VerticalAlignment="Center"
+                                    ToolTip="{Binding Title}" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn
+                        Binding="{Binding Group}"
+                        Header="Группа"
+                        Width="140"
+                        tables:TableFiltering.FilterPath="Group"
+                        tables:TableFiltering.ValuesOnly="True" />
+                    <DataGridTextColumn
+                        Binding="{Binding UnitText}"
+                        Header="Ед."
+                        Width="50"
+                        tables:TableFiltering.FilterPath="UnitText"
+                        tables:TableFiltering.ValuesOnly="True" />
+                    <DataGridTemplateColumn
+                        Header="Значение"
+                        Width="100"
+                        SortMemberPath="Value"
+                        tables:TableFiltering.FilterPath="ValueText">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock
+                                    Text="{Binding ValueText}"
+                                    TextAlignment="Right"
+                                    VerticalAlignment="Center" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn
+                        Header="Статус"
+                        Width="120"
+                        SortMemberPath="StatusText"
+                        tables:TableFiltering.FilterPath="StatusText"
+                        tables:TableFiltering.ValuesOnly="True">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock
+                                    Text="{Binding StatusText}"
+                                    Foreground="{Binding StatusBrush}"
+                                    FontWeight="SemiBold"
+                                    VerticalAlignment="Center" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn
+                        Header="Метод"
+                        Width="1*"
+                        SortMemberPath="MethodDisplayName"
+                        tables:TableFiltering.FilterPath="MethodDisplayName">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock
+                                    Text="{Binding MethodDisplayName}"
+                                    TextTrimming="CharacterEllipsis"
+                                    VerticalAlignment="Center"
+                                    ToolTip="{Binding MethodDescription}" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+
+            <!-- Shown when the table has no visible rows: no run yet, empty run or filters matched nothing. -->
+            <controls:TableEmptyOverlay
+                IsEmpty="{Binding IsEmpty}"
+                Message="{Binding EmptyMessage}" />
+        </Grid>
+
+        <!-- The calculation trace of the selected position: the whole calculation for a reviewer. -->
+        <Border Grid.Row="3" Style="{StaticResource StepBlockStyle}" Margin="0,10,0,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="170" />
+                </Grid.RowDefinitions>
+                <DockPanel Grid.Row="0" Margin="0,0,0,6">
+                    <controls:InfoHint
+                        DockPanel.Dock="Right"
+                        VerticalAlignment="Top"
+                        Margin="6,0,0,0"
+                        Hint="{Binding TraceHint}" />
+                    <TextBlock
+                        Text="{Binding TraceHeader}"
+                        FontWeight="Bold"
+                        TextTrimming="CharacterEllipsis"
+                        VerticalAlignment="Center" />
+                </DockPanel>
+
+                <!-- The computed contour check: temporary floors by the contour of the selected position. -->
+                <DockPanel Grid.Row="1" Margin="0,0,0,6">
+                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                        <Button
+                            Content="Показать контур в модели"
+                            Command="{Binding ShowContourCommand}"
+                            Padding="12,4"
+                            Margin="0,0,8,0"
+                            Visibility="{Binding CanShowContour, Converter={StaticResource BooleanToVisibilityConverter}}"
+                            ToolTip="Строит проверочную геометрию по данным расчёта: для позиций 6 и 12 — стены по периметру плит КР (или выделяет уже построенные), для 13/14 — объёмы этажей, для площадей — проверочные перекрытия по контурам плит КР (позиции 2/4/5) или по контуру ГНС (остальные). Элементы исходной модели не выделяются." />
+                        <controls:InfoHint
+                            Margin="6,0,0,0"
+                            Hint="Проверочные элементы нужны, чтобы сверить расчёт с моделью. Повторный показ заменяет предыдущие; удаление убирает только созданные плагином." />
+                    </StackPanel>
+                </DockPanel>
+
+                <TextBox
+                    Grid.Row="2"
+                    Text="{Binding TraceText, Mode=OneWay}"
+                    IsReadOnly="True"
+                    AcceptsReturn="True"
+                    TextWrapping="NoWrap"
+                    FontFamily="Consolas"
+                    FontSize="12"
+                    VerticalContentAlignment="Top"
+                    VerticalScrollBarVisibility="Auto"
+                    HorizontalScrollBarVisibility="Auto" />
+            </Grid>
+        </Border>
+
+        <!-- The status of the last action: run summary, cancel reason or an error. -->
+        <controls:StatusMessageBar
+            Grid.Row="4"
+            Margin="0,8,0,0"
+            Message="{Binding StatusMessage, Mode=OneWay}"
+            IsError="{Binding IsStatusError}"
+            IsBusy="{Binding IsBusy}"
+            IconSource="../Resources/Icons/StatusError16.png" />
+    </Grid>
+</UserControl>

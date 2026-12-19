@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="../src/BimContour.UI.Core/BimContour.UI.Core.csproj" />
+    <Project Path="BimContour.Web.Gallery/BimContour.Web.Gallery.csproj" />
+    <Project Path="BimContour.Web.Host/BimContour.Web.Host.csproj" />
+    <Project Path="BimContour.Web/BimContour.Web.csproj" />
+  </Folder>
+</Solution>

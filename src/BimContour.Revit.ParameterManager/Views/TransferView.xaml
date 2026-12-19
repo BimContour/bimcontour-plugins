@@ -1,0 +1,268 @@
+<UserControl
+    x:Class="BimContour.Revit.ParameterManager.Views.TransferView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:viewModel="clr-namespace:BimContour.Revit.ParameterManager.ViewModels"
+    xmlns:controls="http://bimcontour.ru/revit/ui/controls"
+    mc:Ignorable="d"
+    d:DataContext="{d:DesignInstance viewModel:TransferViewModel}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <controls:UiResources />
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <!-- Шаг 1. Режим действий -->
+                <Border
+                    Style="{StaticResource StepBlockStyle}">
+                    <StackPanel>
+                        <TextBlock Text="Шаг 1. Режим действий" FontWeight="Bold" Margin="0,0,0,6" />
+                        <ComboBox
+                            ItemsSource="{Binding Modes}"
+                            DisplayMemberPath="Label"
+                            SelectedItem="{Binding SelectedMode}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Шаг 2. Параметры: source column on the left, target column on the right. The
+                     column captions live in the header row only, not on every row, so an added
+                     parameter does not repeat the source/target labels; the right column (and the
+                     «Целевые» caption) collapses in host-to-nested mode, where the target
+                     implicitly equals the source. -->
+                <Border
+                    Style="{StaticResource StepBlockStyle}">
+                    <StackPanel Grid.IsSharedSizeScope="True">
+                        <DockPanel Margin="0,0,0,6">
+                            <Button
+                                DockPanel.Dock="Right"
+                                Content="＋"
+                                Width="28"
+                                Height="24"
+                                Padding="0"
+                                ToolTip="Добавить параметр"
+                                Command="{Binding AddParameterCommand}" />
+                            <TextBlock Text="Шаг 2. Параметры" FontWeight="Bold" VerticalAlignment="Center" />
+                        </DockPanel>
+
+                        <Grid Margin="0,0,0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" SharedSizeGroup="SourceTypeColumn" />
+                                <ColumnDefinition>
+                                    <ColumnDefinition.Style>
+                                        <Style TargetType="ColumnDefinition">
+                                            <Setter Property="Width" Value="*" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding ShowSecondParameter}" Value="False">
+                                                    <Setter Property="Width" Value="0" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ColumnDefinition.Style>
+                                </ColumnDefinition>
+                                <ColumnDefinition Width="36" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Исходные" FontWeight="Bold" />
+                            <TextBlock
+                                Grid.Column="2"
+                                Text="Целевые"
+                                FontWeight="Bold"
+                                Margin="8,0,0,0"
+                                Visibility="{Binding ShowSecondParameter, Converter={StaticResource BoolToVisibility}}" />
+                        </Grid>
+
+                        <ItemsControl ItemsSource="{Binding Parameters}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" SharedSizeGroup="SourceTypeColumn" />
+                                            <ColumnDefinition>
+                                                <ColumnDefinition.Style>
+                                                    <Style TargetType="ColumnDefinition">
+                                                        <Setter Property="Width" Value="*" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger
+                                                                Binding="{Binding DataContext.ShowSecondParameter, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                                Value="False">
+                                                                <Setter Property="Width" Value="0" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </ColumnDefinition.Style>
+                                            </ColumnDefinition>
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <ComboBox
+                                            Grid.Column="0"
+                                            ItemsSource="{Binding DataContext.AvailableParameters, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            IsEditable="True"
+                                            Text="{Binding Source, UpdateSourceTrigger=PropertyChanged}" />
+                                        <CheckBox
+                                            Grid.Column="1"
+                                            Margin="8,0,0,0"
+                                            VerticalAlignment="Center"
+                                            Content="Читать с типа"
+                                            ToolTip="Источник читается с типа элемента — один раз на типоразмер; на приёмник не влияет. Не отмечайте, если параметр заполнен на экземплярах."
+                                            IsChecked="{Binding IsSourceTypeParameter, Mode=TwoWay}" />
+                                        <ComboBox
+                                            Grid.Column="2"
+                                            Margin="8,0,0,0"
+                                            ItemsSource="{Binding DataContext.AvailableParameters, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            IsEditable="True"
+                                            Text="{Binding Target, UpdateSourceTrigger=PropertyChanged}"
+                                            Visibility="{Binding DataContext.ShowSecondParameter, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource BoolToVisibility}}" />
+                                        <Button
+                                            Grid.Column="3"
+                                            Content="−"
+                                            Width="28"
+                                            Height="24"
+                                            Padding="0"
+                                            Margin="8,0,0,0"
+                                            VerticalAlignment="Center"
+                                            ToolTip="Убрать параметр"
+                                            Command="{Binding DataContext.RemoveParameterCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            CommandParameter="{Binding}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- Шаг 3. Элементы -->
+                <Border
+                    Style="{StaticResource StepBlockStyle}">
+                    <StackPanel>
+                        <TextBlock Text="Шаг 3. Элементы" FontWeight="Bold" Margin="0,0,0,6" />
+                        <ComboBox
+                            ItemsSource="{Binding Scopes}"
+                            DisplayMemberPath="Label"
+                            SelectedItem="{Binding SelectedScope}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Шаг 4. Фильтр элементов (виден только при «Фильтровать») -->
+                <Border
+                    Style="{StaticResource StepBlockStyle}"
+                    Visibility="{Binding ShowFilter, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel>
+                        <TextBlock Text="Шаг 4. Фильтр элементов" FontWeight="Bold" Margin="0,0,0,6" />
+
+                        <TextBlock Text="Категории:" Margin="0,0,0,4" />
+                        <ListBox
+                            ItemsSource="{Binding Categories}"
+                            MaxHeight="150"
+                            BorderThickness="1"
+                            BorderBrush="{DynamicResource ControlStrongStrokeColorDefaultBrush}"
+                            Margin="0,0,0,8">
+                            <ListBox.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ListBox.ItemsPanel>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <CheckBox
+                                        Content="{Binding DisplayName}"
+                                        IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                        Margin="4,2" />
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <DockPanel Margin="0,0,0,6">
+                            <Button
+                                DockPanel.Dock="Right"
+                                Content="＋"
+                                Width="28"
+                                Height="24"
+                                Padding="0"
+                                ToolTip="Добавить правило"
+                                Command="{Binding AddRuleCommand}" />
+                            <TextBlock Text="Правила:" FontWeight="Bold" VerticalAlignment="Center" />
+                        </DockPanel>
+
+                        <ItemsControl ItemsSource="{Binding FilterRules}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="120" />
+                                            <ColumnDefinition Width="120" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <ComboBox
+                                            Grid.Column="0"
+                                            ItemsSource="{Binding DataContext.FilterParameters, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            IsEditable="True"
+                                            Text="{Binding ParameterName, UpdateSourceTrigger=PropertyChanged}" />
+                                        <ComboBox
+                                            Grid.Column="1"
+                                            Margin="6,0,0,0"
+                                            ItemsSource="{Binding DataContext.Operators, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            DisplayMemberPath="Label"
+                                            SelectedValuePath="Value"
+                                            SelectedValue="{Binding Operator}" />
+                                        <TextBox
+                                            Grid.Column="2"
+                                            Margin="6,0,0,0"
+                                            Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"
+                                            VerticalContentAlignment="Center" />
+                                        <Button
+                                            Grid.Column="3"
+                                            Content="−"
+                                            Width="28"
+                                            Height="24"
+                                            Padding="0"
+                                            Margin="6,0,0,0"
+                                            ToolTip="Убрать правило"
+                                            Command="{Binding DataContext.RemoveRuleCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            CommandParameter="{Binding}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Действия -->
+        <StackPanel Grid.Row="1" Margin="0,12,0,0">
+            <controls:StatusMessageBar
+                Margin="0,0,0,8"
+                Message="{Binding StatusMessage, Mode=OneWay}"
+                IsError="{Binding IsStatusError}"
+                IconSource="../Resources/Icons/StatusError16.png" />
+
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                <TextBlock Text="Имя пресета:" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <TextBox
+                    Width="180"
+                    VerticalAlignment="Center"
+                    Text="{Binding PresetName, UpdateSourceTrigger=PropertyChanged}" />
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal">
+                <Button Content="Сохранить пресет" Command="{Binding SavePresetCommand}" Padding="10,4" Margin="0,0,8,0" />
+                <Button Content="Применить" Command="{Binding ApplyCommand}" Padding="10,4" />
+            </StackPanel>
+        </StackPanel>
+    </Grid>
+</UserControl>

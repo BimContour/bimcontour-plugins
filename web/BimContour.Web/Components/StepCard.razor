@@ -1,0 +1,21 @@
+<section class="bc-step-card">
+    <header class="bc-step-card__header">
+        <h3 class="bc-step-card__title">@Title</h3>
+        @if (!string.IsNullOrWhiteSpace(Hint))
+        {
+            <span class="bc-hint" title="@Hint" aria-label="@Hint">i</span>
+        }
+    </header>
+    <div class="bc-step-card__body">@ChildContent</div>
+</section>
+
+@code {
+    [Parameter]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter]
+    public string Hint { get; set; } = string.Empty;
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}

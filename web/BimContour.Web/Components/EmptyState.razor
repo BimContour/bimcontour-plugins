@@ -1,0 +1,12 @@
+@if (IsEmpty)
+{
+    <div class="bc-empty-state">@Message</div>
+}
+
+@code {
+    [Parameter]
+    public bool IsEmpty { get; set; }
+
+    [Parameter]
+    public string Message { get; set; } = string.Empty;
+}

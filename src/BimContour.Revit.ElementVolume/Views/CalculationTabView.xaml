@@ -1,0 +1,139 @@
+<UserControl
+    x:Class="BimContour.Revit.ElementVolume.Views.CalculationTabView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:viewModel="clr-namespace:BimContour.Revit.ElementVolume.ViewModels"
+    xmlns:text="clr-namespace:BimContour.Revit.ElementVolume.Localization"
+    xmlns:controls="http://bimcontour.ru/revit/ui/controls"
+    xmlns:tables="http://bimcontour.ru/revit/ui/tables"
+    mc:Ignorable="d"
+    d:DataContext="{d:DesignInstance viewModel:CalculationTabViewModel}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <controls:UiResources />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="0" Margin="0,0,0,8">
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                <Button
+                    Content="{x:Static text:ElementVolumeText.CalculateButtonText}"
+                    Command="{Binding CalculateCommand}"
+                    ToolTip="{x:Static text:ElementVolumeText.CalculateToolTipText}"
+                    Padding="10,4" />
+                <Button
+                    Content="{x:Static text:ElementVolumeText.WriteButtonText}"
+                    Command="{Binding WriteCommand}"
+                    ToolTip="{x:Static text:ElementVolumeText.WriteToolTipText}"
+                    Margin="8,0,0,0"
+                    Padding="10,4" />
+            </StackPanel>
+            <TextBlock
+                x:Name="RowCounter"
+                DockPanel.Dock="Right"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Center"
+                Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                Margin="0,0,4,0" />
+        </DockPanel>
+
+        <Grid Grid.Row="1">
+            <DataGrid
+                x:Name="VolumeGrid"
+                ItemsSource="{Binding Rows}"
+                AutoGenerateColumns="False"
+                CanUserAddRows="False"
+                CanUserSortColumns="True"
+                CanUserResizeColumns="True"
+                IsReadOnly="True"
+                HeadersVisibility="Column"
+                Style="{StaticResource FilterableTableStyle}"
+                tables:TableFiltering.CounterTarget="{Binding ElementName=RowCounter}">
+                <DataGrid.Columns>
+                    <DataGridTextColumn
+                        Binding="{Binding ElementIdText}"
+                        Header="{x:Static text:ElementVolumeText.ColumnIdText}"
+                        Width="70"
+                        IsReadOnly="True"
+                        tables:TableFiltering.FilterPath="ElementIdText" />
+                    <DataGridTextColumn
+                        Binding="{Binding CategoryName}"
+                        Header="{x:Static text:ElementVolumeText.ColumnCategoryText}"
+                        Width="150"
+                        IsReadOnly="True"
+                        tables:TableFiltering.FilterPath="CategoryName"
+                        tables:TableFiltering.ValuesOnly="True" />
+                    <DataGridTextColumn
+                        Binding="{Binding TypeName}"
+                        Header="{x:Static text:ElementVolumeText.ColumnTypeText}"
+                        Width="260"
+                        IsReadOnly="True"
+                        tables:TableFiltering.FilterPath="TypeName">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="VerticalAlignment" Value="Center" />
+                                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                    <DataGridTextColumn
+                        Binding="{Binding VolumeText}"
+                        Header="{x:Static text:ElementVolumeText.ColumnVolumeText}"
+                        Width="120"
+                        IsReadOnly="True"
+                        SortMemberPath="VolumeCubicMeters"
+                        tables:TableFiltering.FilterPath="VolumeText" />
+                    <DataGridTextColumn
+                        Binding="{Binding CurrentValueText}"
+                        Header="{x:Static text:ElementVolumeText.ColumnCurrentValueText}"
+                        Width="150"
+                        IsReadOnly="True"
+                        SortMemberPath="OldValueCubicMeters"
+                        tables:TableFiltering.FilterPath="CurrentValueText" />
+                    <DataGridTextColumn
+                        Binding="{Binding StatusText}"
+                        Header="{x:Static text:ElementVolumeText.ColumnStatusText}"
+                        Width="*"
+                        IsReadOnly="True"
+                        tables:TableFiltering.FilterPath="StatusText"
+                        tables:TableFiltering.ValuesOnly="True">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="VerticalAlignment" Value="Center" />
+                                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasProblem}" Value="True">
+                                        <Setter Property="Foreground" Value="{DynamicResource SystemFillColorAttentionBrush}" />
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+            <controls:TableEmptyOverlay
+                IsEmpty="{Binding IsEmpty}"
+                Message="{x:Static text:ElementVolumeText.EmptyTableText}" />
+        </Grid>
+
+        <controls:StatusMessageBar
+            Grid.Row="2"
+            Margin="0,10,0,0"
+            Message="{Binding StatusMessage, Mode=OneWay}"
+            IsError="{Binding IsStatusError}"
+            IsBusy="{Binding IsBusy}"
+            IconSource="../Resources/Icons/StatusError16.png" />
+    </Grid>
+</UserControl>
