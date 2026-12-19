@@ -58,14 +58,14 @@ jobs:
       CODE_SIGNING_PFX_BASE64: ${{ secrets.CODE_SIGNING_PFX_BASE64 }}
       CODE_SIGNING_PFX_PASSWORD: ${{ secrets.CODE_SIGNING_PFX_PASSWORD }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # Ежедневный/ручной запуск с явным tag собирает именно этот тег; на push
           # тега inputs пусты -> github.ref (refs/tags/v*); ручной без tag -> main.
           ref: ${{ github.event.inputs.tag || github.ref }}
 
       - name: Setup .NET SDK
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'
 
@@ -125,7 +125,7 @@ jobs:
             -Password $env:CODE_SIGNING_PFX_PASSWORD
 
       - name: Upload payload (Revit 20${{ matrix.revit }})
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Revit20${{ matrix.revit }}
           path: dist/Revit20${{ matrix.revit }}/
@@ -139,12 +139,12 @@ jobs:
     name: Build MCP stdio server
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.inputs.tag || github.ref }}
 
       - name: Setup .NET SDK
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'
 
@@ -155,7 +155,7 @@ jobs:
             -c Release -o dist/McpServer
 
       - name: Upload server
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: McpServer
           path: dist/McpServer/
@@ -172,7 +172,7 @@ jobs:
       CODE_SIGNING_PFX_BASE64: ${{ secrets.CODE_SIGNING_PFX_BASE64 }}
       CODE_SIGNING_PFX_PASSWORD: ${{ secrets.CODE_SIGNING_PFX_PASSWORD }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.inputs.tag || github.ref }}
 
@@ -193,14 +193,14 @@ jobs:
           "VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
       - name: Download per-year payloads
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: Revit*
           path: installer/dist
           merge-multiple: false
 
       - name: Download MCP server
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: McpServer
           path: installer/dist/McpServer
@@ -222,7 +222,7 @@ jobs:
           ./tooling/signing/sign-ci.ps1 -File $setup.FullName -PfxBase64 $env:CODE_SIGNING_PFX_BASE64 -Password $env:CODE_SIGNING_PFX_PASSWORD
 
       - name: Upload installer
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: installer
           path: installer/release/BimContour.Revit.Setup-*.exe
@@ -236,7 +236,7 @@ jobs:
     needs: installer
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # Собираем заметки для того же ref, что и остальные job: ежедневный/ручной
           # запуск с tag — тег, push тега — тег, ручной без tag — ref запуска (main).
@@ -277,7 +277,7 @@ jobs:
           echo "PREV_TAG=$PREV_TAG" >> "$GITHUB_ENV"
 
       - name: Download installer
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: installer
           path: artifacts

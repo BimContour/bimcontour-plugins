@@ -38,7 +38,7 @@ jobs:
     timeout-minutes: 5
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # Полная история: нужны все теги (последний vX.Y.Z и проверка «тег сегодня»).
           fetch-depth: 0
