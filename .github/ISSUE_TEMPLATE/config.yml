@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/BimContour/bimcontour-plugins/security/advisories/new
+    about: Report security vulnerabilities privately. Do not open a public issue for them.
+  - name: BimContour plugin catalogue
+    url: https://bimcontour.github.io/bimcontour-site/
+    about: Descriptions, screenshots placeholders and usage guidance for the plugins.
+  - name: Developer documentation
+    url: https://github.com/BimContour/bimcontour-plugins/blob/main/README.md
+    about: Build instructions, logging, UI toolkit and release links.

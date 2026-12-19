@@ -1,56 +1,85 @@
 # bimcontour-plugins
 
-Активные Revit-плагины BimContour на стеке Nice3point.Revit: один add-in `BimContour.Revit.Host` + модули-плагины. Состав модулей, сборка, UI-шаблон и gotcha — в [AGENTS.md](AGENTS.md); поведение каждого модуля (вкладки, статусы, настройки) — в [docs/modules.md](docs/modules.md).
+Active BimContour plugins for Autodesk Revit use the Nice3point.Revit stack.
+The repository contains one add-in host, `BimContour.Revit.Host`, and the plugin modules.
+The module set, build process, UI template, and known issues are in [AGENTS.md](AGENTS.md).
+Per-module behavior such as tabs, statuses, and settings is in [docs/modules.md](docs/modules.md).
 
-- Установщик, версии и заметки к выпускам — [Releases](https://github.com/BimContour/bimcontour-plugins/releases).
-- Сайт-каталог с описаниями плагинов — [BimContour/bimcontour-site](https://github.com/BimContour/bimcontour-site), опубликован на [GitHub Pages](https://bimcontour.github.io/bimcontour-site/).
-- Проект ведётся в организации [BimContour](https://github.com/BimContour); правила участия и шаблоны issue — в [профильном репозитории](https://github.com/BimContour/.github).
+- Installer, versions, and release notes: [Releases](https://github.com/BimContour/bimcontour-plugins/releases).
+- Plugin catalogue site: [BimContour/bimcontour-site](https://github.com/BimContour/bimcontour-site), published on [GitHub Pages](https://bimcontour.github.io/bimcontour-site/).
+- Community: [Contributing](CONTRIBUTING.md), [Code of Conduct](CODE_OF_CONDUCT.md), and [Security Policy](SECURITY.md).
 
-## Логи и данные
+## Logs and data
 
-Все логи и данные плагинов лежат в одной общей папке, разделённой по модулям (не зависит от версии Revit и сборки):
+Plugin logs and data share one folder, split by module.
+The folder path is independent of the Revit version and build:
 
-```
+```text
 C:\Users\Public\Documents\BimContour\
 ├── Host\
 │   ├── settings.json
 │   └── logs\
 ├── AssignerClass\   (settings.json, Library\, logs\, Docs\)
 ├── FilterAssigner\  (settings.json, presets.json, logs\)
-├── …               (по папке на каждый модуль)
+├── …               (one folder per module)
 ```
 
-Логи host — в `C:\Users\Public\Documents\BimContour\Host\logs\`:
+The host logs are in `C:\Users\Public\Documents\BimContour\Host\logs\`:
 
-- `BimContour.Revit.Host.log` — старт host, загрузка и запуск модулей-плагинов; сюда попадают ошибки вида «не удалось загрузить часть модулей».
-- `BimContour.Exceptions.log` — все first-chance-исключения процесса Revit (главный инструмент при нативных крашах).
-- `BimContour.TabIcon.log` — диагностика встраивания иконки на вкладку ленты «BimContour».
-- `BimContour.TabColorizer.log` — диагностика окраски вкладок документов.
+- `BimContour.Revit.Host.log` contains host startup, module loading, and startup errors such as "failed to load some modules".
+- `BimContour.Exceptions.log` contains all first-chance exceptions in the Revit process and is the main tool for diagnosing native crashes.
+- `BimContour.TabIcon.log` contains diagnostics for embedding the icon on the BimContour ribbon tab.
+- `BimContour.TabColorizer.log` contains diagnostics for coloring document tabs.
 
-Если при загрузке плагина вышла ошибка — откройте `BimContour.Revit.Host.log` (вставьте путь `C:\Users\Public\Documents\BimContour\Host\logs` в адресную строку Проводника) и посмотрите строки с ошибкой. Этот же путь показывается в диалоге при сбое загрузки модулей.
+The `BimContour.Revit.Host.log` file contains error lines for a plugin that fails to load.
+The log folder path appears in the dialog shown when modules fail to load.
 
-## Окна плагинов (`BimContour.Revit.Ui`)
+## Plugin windows (`BimContour.Revit.Ui`)
 
-Общий UI-тулкит даёт Fluent-тему под Revit, окно-базу `PluginWindow` (немодальное, прячется вместо закрытия), заголовок `controls:PluginTitleBar` с кнопкой «Инструкция», стили таблиц (`FilterableTableStyle`) и персистенцию геометрии. Эталон — `BimContour.Revit.Sample`; пошаговый шаблон нового окна (заголовок, вкладки, таблица с фильтрами, справка, персистенция) — в [AGENTS.md, раздел «UI-шаблон окна плагина»](AGENTS.md#ui-шаблон-окна-плагина-bimcontourrevitui).
+The shared UI toolkit provides a Fluent theme for Revit, the `PluginWindow` base window, the `controls:PluginTitleBar` header with an Instruction button, table styles (`FilterableTableStyle`), and geometry persistence.
+`PluginWindow` is modeless and hides instead of closing.
+The reference implementation is `BimContour.Revit.Sample`.
+The step-by-step template for a new window with a title bar, tabs, a filterable table, help, and persistence is in [AGENTS.md, UI template section](AGENTS.md#ui-шаблон-окна-плагина-bimcontourrevitui).
 
-## Настройка ленты
+## Ribbon settings
 
-Кнопка **«Настройка ленты»** находится в группе **«Основное»** рядом с кнопкой MCP-моста. Она принадлежит hot-reload-модулю `BimContour.Revit.RibbonSettings`, поэтому окно, таблица, фильтры и раскладка кнопок обновляются без перезапуска Revit. Окно разбито на две вкладки: «Плагины» (таблица плагинов вкладки «BimContour» — иконка, название, группа, формат на ленте, видимость — с фильтрами по столбцам и счётчиком «Показано X из Y») и «Порядок групп» (список групп с кнопками «Вверх»/«Вниз»). Группу можно менять, формат — крупная кнопка, маленькая кнопка или пункт в списке «Ещё» группы; снятая галочка видимости скрывает кнопку. Последний пункт списка **«Группа»** — **«+ создать новую группу»** — открывает ввод имени, добавляет пользовательскую группу и сразу переносит в неё выбранную кнопку; новая группа появляется в списке «Группа» у остальных плагинов. Изменения применяются сразу и сохраняются в `C:\Users\Public\Documents\BimContour\RibbonSettings\settings.json` (`HiddenRibbonButtons`, `RibbonButtonGroups`, `RibbonButtonFormats`, `RibbonCustomGroups`, `RibbonGroupOrder`); прежние настройки из `Host\settings.json` переносятся при первом запуске модуля. Кнопка **«Обновить панель»** пересканирует ленту и подхватывает новый hot-loaded модуль, **«Показать все»** / **«Скрыть все»** переключают весь набор плагинов сразу.
+The **Ribbon settings** button appears in the **General** group next to the MCP bridge button.
+The module `BimContour.Revit.RibbonSettings` implements the window and supports hot reload.
+The window, table, filters, and button layout update without a Revit restart.
+The window has two tabs:
 
-## Демо-данные
+- **Plugins** — a table of the plugins on the BimContour tab with icon, name, group, ribbon format, and visibility, plus column filters and a "Showing X of Y" counter.
+- **Group order** — a list of groups with Up and Down buttons that reorder the live ribbon panels.
 
-Публичная демо-версия не содержит значений из реальных проектов. Параметры, рабочие наборы и
-типоразмеры по умолчанию используют нейтральные демо-имена (`Demo_…`). Значения в окнах плагинов
-можно заменить на свои — применимость к конкретной модели проверяйте на её копии.
+The window changes a plugin group.
+The ribbon format can be a large button, a small button, or an item in the group's More menu.
+Clearing the visibility checkbox hides the button.
+The last item in the **Group** list, **+ create new group**, prompts for a name, adds a custom group, and moves the selected button into it.
+The new group appears in the Group list of every other plugin.
+The module applies changes immediately and stores them in `C:\Users\Public\Documents\BimContour\RibbonSettings\settings.json` under the keys `HiddenRibbonButtons`, `RibbonButtonGroups`, `RibbonButtonFormats`, `RibbonCustomGroups`, and `RibbonGroupOrder`.
+The first module start migrates previous settings from `Host\settings.json`.
+The **Refresh panel** button rescans the ribbon and picks up a new hot-loaded module.
+The **Show all** and **Hide all** buttons toggle the whole plugin set.
 
-## Сборка
+## Demo data
+
+The public demo release contains no values from real projects.
+Default parameters, worksets, and family types use neutral demo names (`Demo_…`).
+The plugin windows accept custom values.
+Validation uses a copy of the model.
+
+## Build
+
+The repository root provides this build command:
 
 ```powershell
 dotnet build BimContour.Revit.slnx -c Debug.R22
 ```
 
-Или через Makefile: `make build`, `make deploy`, `make seal`, `make test`, `make test-revit` (список — `make` без аргументов).
+The [Makefile](Makefile) exposes the `build`, `deploy`, `seal`, `test`, and `test-revit` targets.
+Running `make` without arguments lists all targets.
 
-## Лицензия
+## License
 
-Код распространяется по лицензии [MIT](LICENSE). Проверок лицензии, ключей активации и обращений к сервису лицензирования в плагинах нет.
+The project licenses the source code under the [MIT License](LICENSE).
+The plugins contain no license checks, activation keys, or calls to a licensing service.

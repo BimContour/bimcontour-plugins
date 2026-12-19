@@ -1,0 +1,86 @@
+name: Bug report
+description: Report a bug in a BimContour plugin, the host add-in, the MCP server or the installer.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a problem. Please write in English.
+
+        Remove project and customer data, model names, paths, element IDs, secrets and personal information before submitting. Sanitized logs and screenshots are welcome.
+
+  - type: input
+    id: version
+    attributes:
+      label: BimContour.Revit version
+      placeholder: "1.0.0"
+    validations:
+      required: true
+
+  - type: input
+    id: revit
+    attributes:
+      label: Revit version
+      placeholder: "2022, 2023, 2024, 2025, 2026 or 2027"
+    validations:
+      required: true
+
+  - type: input
+    id: module
+    attributes:
+      label: Plugin or module
+      description: The plugin window, host add-in, MCP server or installer area affected.
+      placeholder: "AssignerClass, CodeSchedules, Cutoff, Host, MCP, installer..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What went wrong?
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. Select ...
+        3. Run ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs, screenshots and additional context
+      description: Paste sanitized log excerpts or add screenshots. Do not upload customer models or full customer workbooks.
+      render: text
+
+  - type: checkboxes
+    id: hygiene
+    attributes:
+      label: Data hygiene
+      options:
+        - label: I removed project and customer data, model names, paths, element IDs, secrets and personal information from this report.
+          required: true
+        - label: I searched existing issues and this is not a duplicate.
+          required: true

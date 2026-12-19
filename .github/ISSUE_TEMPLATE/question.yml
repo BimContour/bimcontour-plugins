@@ -1,0 +1,38 @@
+name: Question
+description: Ask a usage or configuration question about the BimContour plugins.
+title: "[Question]: "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please write in English and describe the question with enough context to reproduce or understand it. Remove customer and project data.
+
+  - type: input
+    id: module
+    attributes:
+      label: Plugin or module
+      placeholder: "AssignerClass, CodeSchedules, Cutoff, Host, MCP, installer..."
+
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: What are you trying to do, and where are you stuck?
+    validations:
+      required: true
+
+  - type: textarea
+    id: details
+    attributes:
+      label: What have you tried?
+      description: Commands, settings, screenshots or sanitized logs that help explain the situation.
+      render: text
+
+  - type: checkboxes
+    id: hygiene
+    attributes:
+      label: Data hygiene
+      options:
+        - label: I removed project and customer data, secrets and personal information from this question.
+          required: true
