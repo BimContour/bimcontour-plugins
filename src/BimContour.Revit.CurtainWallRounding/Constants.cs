@@ -9,9 +9,6 @@ public static class CurtainWallRoundingConstants
     /// <summary>The folder under the shared data root that holds <c>settings.json</c> and the log.</summary>
     public const string SettingsSubfolder = "CurtainWallRounding";
 
-    /// <summary>The subfolder of <c>docs-for-user</c> that holds this plugin's help pages.</summary>
-    public const string DocsFolder = "CurtainWallRounding";
-
     /// <summary>The prefix of the results table column-width keys in <c>settings.json</c>.</summary>
     public const string ResultsColumnPrefix = "Results";
 

@@ -70,10 +70,8 @@ public sealed class CurtainWallRoundingService
             {
                 selectedCount = selectedIds.Count;
                 var seen = new HashSet<long>();
-                foreach (var elementId in selectedIds)
+                foreach (var elementId in selectedIds.Where(id => id is not null))
                 {
-                    if (elementId is null) continue;
-
                     Element? element = null;
                     try
                     {
@@ -179,9 +177,8 @@ public sealed class CurtainWallRoundingService
         if (document.IsReadOnly) return new RoundingRunResult(RoundingRunIssue.ReadOnlyDocument);
 
         var eligible = new List<ApplyItem>();
-        foreach (var row in rows)
+        foreach (var row in rows.Where(row => row.Status == RoundingRowStatus.Planned))
         {
-            if (row.Status != RoundingRowStatus.Planned) continue;
             row.Detail = string.Empty;
 
             if (!ElementIdCompat.TryCreate(row.ElementId, out var elementId) || elementId is null)
@@ -282,10 +279,8 @@ public sealed class CurtainWallRoundingService
             progress?.Invoke(new ProgressReport(CurtainWallRoundingText.ProgressVerifyingText, editable.Count, editable.Count));
             var retry = new List<ApplyItem>();
             var failed = new List<ApplyItem>();
-            foreach (var item in editable)
+            foreach (var item in editable.Where(item => item.Row.Status == RoundingRowStatus.Planned))
             {
-                if (item.Row.Status != RoundingRowStatus.Planned) continue;
-
                 var actual = ReadLength(item.Wall);
                 if (Reached(actual, item.Row.TargetLengthMillimeters))
                 {
@@ -310,10 +305,8 @@ public sealed class CurtainWallRoundingService
                     return new RoundingRunResult(RoundingRunIssue.TransactionFailed, secondPass.Detail);
                 }
 
-                foreach (var item in retry)
+                foreach (var item in retry.Where(item => item.Row.Status == RoundingRowStatus.Planned))
                 {
-                    if (item.Row.Status != RoundingRowStatus.Planned) continue;
-
                     var actual = ReadLength(item.Wall);
                     if (Reached(actual, item.Row.TargetLengthMillimeters))
                     {
@@ -327,12 +320,9 @@ public sealed class CurtainWallRoundingService
                 }
             }
 
-            var needsRevert = new List<ApplyItem>();
-            foreach (var item in failed)
-            {
-                if (item.Row.Status != RoundingRowStatus.Planned) continue;
-                if (!HasOriginalLine(item)) needsRevert.Add(item);
-            }
+            var needsRevert = failed
+                .Where(item => item.Row.Status == RoundingRowStatus.Planned && !HasOriginalLine(item))
+                .ToList();
 
             if (needsRevert.Count > 0)
             {
@@ -346,10 +336,8 @@ public sealed class CurtainWallRoundingService
                 }
             }
 
-            foreach (var item in failed)
+            foreach (var item in failed.Where(item => item.Row.Status == RoundingRowStatus.Planned))
             {
-                if (item.Row.Status != RoundingRowStatus.Planned) continue;
-
                 var actual = ReadLength(item.Wall);
                 item.Row.Status = RoundingRowStatus.Error;
                 item.Row.Detail = string.Format(
@@ -634,11 +622,9 @@ public sealed class CurtainWallRoundingService
 
         var worksetTable = document.GetWorksetTable();
         var worksetsToCheckout = new HashSet<WorksetId>();
-        foreach (var wall in walls)
+        var worksetIds = walls.Select(ReadWorksetId).Where(id => id != WorksetId.InvalidWorksetId);
+        foreach (var worksetId in worksetIds)
         {
-            var worksetId = ReadWorksetId(wall);
-            if (worksetId == WorksetId.InvalidWorksetId) continue;
-
             try
             {
                 var workset = worksetTable.GetWorkset(worksetId);

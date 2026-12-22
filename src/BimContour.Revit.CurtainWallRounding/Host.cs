@@ -49,7 +49,7 @@ public static class Host
 
             // Shared instruction (BimContour.Revit.Ui): opens this plugin's own docs as HTML in the browser.
             var assemblyDirectory = HotReloadRuntime.ResolveAssemblyDirectory(typeof(CurtainWallRoundingPlugin).Assembly);
-            var docsRoot = System.IO.Path.Combine(assemblyDirectory, "docs-for-user", CurtainWallRoundingConstants.DocsFolder);
+            var docsRoot = System.IO.Path.Combine(assemblyDirectory, @"docs-for-user\CurtainWallRounding");
             services.AddSingleton(new InstructionManager(() => CurtainWallRoundingPlugin.DisplayName, docsRoot));
 
             var provider = services.BuildServiceProvider();

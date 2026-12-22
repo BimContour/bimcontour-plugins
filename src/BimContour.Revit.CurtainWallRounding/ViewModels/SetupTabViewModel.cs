@@ -172,7 +172,7 @@ public sealed partial class SetupTabViewModel : StatusViewModelBase
                     return;
                 }
 
-                var documentKey = DocumentIdentity.Key(document) ?? string.Empty;
+                var documentKey = DocumentIdentity.Key(document);
                 ICollection<ElementId>? selectedIds = null;
                 if (scope == RoundingScope.SelectedOnly)
                 {
@@ -219,7 +219,7 @@ public sealed partial class SetupTabViewModel : StatusViewModelBase
         SaveSettings();
         var anchor = SelectedAnchorOption.Value;
         var rows = _planRows;
-        var expectedKey = _planDocumentKey ?? string.Empty;
+        var expectedKey = _planDocumentKey;
         IsBusy = true;
         SetStatus(CurtainWallRoundingText.ApplyingStatusText, StatusMessageType.Info);
         _progress.Show(CurtainWallRoundingText.ProgressWindowTitleText, uiApplication.MainWindowHandle);
@@ -240,7 +240,7 @@ public sealed partial class SetupTabViewModel : StatusViewModelBase
                     return;
                 }
 
-                var documentKey = DocumentIdentity.Key(document) ?? string.Empty;
+                var documentKey = DocumentIdentity.Key(document);
                 if (!string.Equals(expectedKey, documentKey, StringComparison.Ordinal))
                 {
                     _progress.Close();
