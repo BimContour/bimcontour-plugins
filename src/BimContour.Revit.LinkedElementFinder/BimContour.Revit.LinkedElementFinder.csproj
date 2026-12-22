@@ -39,9 +39,9 @@
 
     <ItemGroup>
         <ProjectReference Include="..\BimContour.Revit.LinkedElementFinder.Core\BimContour.Revit.LinkedElementFinder.Core.csproj"/>
-        <ProjectReference Include="..\BimContour.Revit.Abstractions\BimContour.Revit.Abstractions.csproj"/>
-        <ProjectReference Include="..\BimContour.Revit.Ui\BimContour.Revit.Ui.csproj"/>
-        <ProjectReference Include="..\BimContour.Revit.Platform\BimContour.Revit.Platform.csproj"/>
+        <ProjectReference Include="..\..\template\src\BimContour.Revit.Abstractions\BimContour.Revit.Abstractions.csproj"/>
+        <ProjectReference Include="..\..\template\src\BimContour.Revit.Ui\BimContour.Revit.Ui.csproj"/>
+        <ProjectReference Include="..\..\template\src\BimContour.Revit.Platform\BimContour.Revit.Platform.csproj"/>
     </ItemGroup>
 
     <ItemGroup>
@@ -54,6 +54,6 @@
              AppDomain exception handler). Source-linked, not a project reference: Release sealing
              merges each module's own copy of Microsoft.Extensions.* / Nice3point.Revit.*, so this
              code must bind to the module's identity, not to a loose shared assembly. -->
-        <Compile Include="..\Shared.PluginInfrastructure\**\*.cs" LinkBase="Shared" />
+        <Compile Include="..\..\template\src\Shared.PluginInfrastructure\**\*.cs" LinkBase="Shared" />
     </ItemGroup>
 </Project>

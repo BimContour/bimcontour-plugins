@@ -1,7 +1,9 @@
 # bimcontour-plugins
 
 Active BimContour plugins for Autodesk Revit use the Nice3point.Revit stack.
-The repository contains one add-in host, `BimContour.Revit.Host`, and the plugin modules.
+This repository contains the production plugin modules and the release installer. The host, hot reload, window and ribbon infrastructure, Sample, and MCP live in the [BimContour Revit Template](https://github.com/BimContour/bimcontour-revit-template).
+
+Clone with `git clone --recurse-submodules https://github.com/BimContour/bimcontour-plugins.git`. In an existing checkout, run `git submodule update --init --recursive` after switching branches or pulling. The `template/` submodule pins the platform revision used by the build. `BimContour.PluginModules.props` registers the module projects and their help content with the template host.
 The module set, build process, UI template, and known issues are in [AGENTS.md](AGENTS.md).
 Per-module behavior such as tabs, statuses, and settings is in [docs/modules.md](docs/modules.md).
 

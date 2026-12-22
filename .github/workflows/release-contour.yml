@@ -63,6 +63,7 @@ jobs:
           # Ежедневный/ручной запуск с явным tag собирает именно этот тег; на push
           # тега inputs пусты -> github.ref (refs/tags/v*); ручной без tag -> main.
           ref: ${{ github.event.inputs.tag || github.ref }}
+          submodules: recursive
 
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@v4
@@ -89,7 +90,7 @@ jobs:
             $version = "${{ github.ref_name }}".TrimStart('v')
           }
 
-          dotnet build src/BimContour.Revit.Host/BimContour.Revit.Host.csproj `
+          dotnet build template/src/BimContour.Revit.Host/BimContour.Revit.Host.csproj `
             -c "Release.R$revit" `
             -p:LaunchRevit=false `
             -p:DeployAddin=false `
@@ -99,10 +100,10 @@ jobs:
           # версии одних и тех же зависимостей (Microsoft.Extensions.*, CommunityToolkit.Mvvm,
           # ...) не конфликтовали с другими add-in'ами в одном процессе Revit.
           ./tooling/seal/seal-modules.ps1 `
-            -PublishDir "src/BimContour.Revit.Host/bin/Release.R$revit/publish/BimContour.Revit.Host" `
+            -PublishDir "template/src/BimContour.Revit.Host/bin/Release.R$revit/publish/BimContour.Revit.Host" `
             -RevitVersion "20$revit"
 
-          $publish = "src/BimContour.Revit.Host/bin/Release.R$revit/publish"
+          $publish = "template/src/BimContour.Revit.Host/bin/Release.R$revit/publish"
           if (-not (Test-Path "$publish/BimContour.Revit.Host.addin")) {
             throw "Publish output missing: $publish"
           }
@@ -142,6 +143,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.inputs.tag || github.ref }}
+          submodules: recursive
 
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@v4
@@ -151,7 +153,7 @@ jobs:
       - name: Publish server
         shell: pwsh
         run: |
-          dotnet publish src/BimContour.Revit.Mcp.Server/BimContour.Revit.Mcp.Server.csproj `
+          dotnet publish template/src/BimContour.Revit.Mcp.Server/BimContour.Revit.Mcp.Server.csproj `
             -c Release -o dist/McpServer
 
       - name: Upload server

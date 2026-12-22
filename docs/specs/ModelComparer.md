@@ -970,7 +970,7 @@ GeometryUnavailableCount = MatchedCount`. Допуск габаритов пер
 
 | Область | Файлы |
 |---|---|
-| Lead (`lead`) | `docs/specs/ModelComparer.md`, каркас модуля и общая обвязка (`BimContour.Revit.ModelComparer.csproj`, `Constants.cs`, `Host.cs`, `ModelComparerPlugin.cs`, `Commands/`, `Models/AppSettings.cs`, `ViewModels/MainViewModel.cs`, `ViewModels/CompareTabViewModel.cs`, `Views/MainView.xaml(.cs)`, `icons.json`, `Resources/Icons/**`), `BimContour.Revit.slnx`, `src/BimContour.Revit.Host/BimContour.Revit.Host.csproj`, `Makefile`, `docs/modules.md` |
+| Lead (`lead`) | `docs/specs/ModelComparer.md`, каркас модуля и общая обвязка (`BimContour.Revit.ModelComparer.csproj`, `Constants.cs`, `Host.cs`, `ModelComparerPlugin.cs`, `Commands/`, `Models/AppSettings.cs`, `ViewModels/MainViewModel.cs`, `ViewModels/CompareTabViewModel.cs`, `Views/MainView.xaml(.cs)`, `icons.json`, `Resources/Icons/**`), `BimContour.Revit.slnx`, `template/src/BimContour.Revit.Host/BimContour.Revit.Host.csproj`, `Makefile`, `docs/modules.md` |
 | core-parameters | `src/BimContour.Revit.ModelComparer.Core/**` (`Classification/**` — копия читалки, `Parameters/**`, `Comparison/MatchedElementPair.cs`, `Comparison/ComparisonReport.cs`, `Comparison/ModelComparator.cs`, `.csproj`), `tests/BimContour.Revit.ModelComparer.Core.Tests/**` |
 | core-area | `src/BimContour.Revit.ModelComparer.Core/Comparison/ElementSnapshot.cs`, `Parameters/ParameterRequirementTable.cs`, новый `Parameters/AreaTotals.cs`, `tests/BimContour.Revit.ModelComparer.Core.Tests/**` |
 | revit-params | `src/BimContour.Revit.ModelComparer/Services/ModelParameterReader.cs` (включая `ReadRoomAreas`), метод `FindOpenDocument` в `Services/DocumentCatalogService.cs`; `isRoom` в `Services/ModelSnapshotReader.cs` (пишет Lead) |
