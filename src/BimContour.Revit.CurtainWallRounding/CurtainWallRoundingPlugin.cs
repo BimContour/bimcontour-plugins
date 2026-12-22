@@ -47,7 +47,8 @@ public class CurtainWallRoundingPlugin : IBimContourPlugin
 
     public void OnShutdown(UIControlledApplication application)
     {
-        CurtainWallRoundingManager.PersistGeometryIfShown();
+        var manager = Host.TryGetService<Lazy<CurtainWallRoundingManager>>();
+        if (manager is { IsValueCreated: true }) manager.Value.PersistGeometryIfShown();
     }
 
     private static void CreateRibbon(UIControlledApplication application)

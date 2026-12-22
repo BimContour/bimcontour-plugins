@@ -20,6 +20,6 @@ public class StartupCommand : HotCommand
     protected override void RunOwn(UIApplication application)
     {
         CurtainWallRoundingPlugin.ApplyLanguage(application.Application.Language == LanguageType.Russian);
-        Host.GetService<CurtainWallRoundingManager>().Run(application);
+        Host.GetService<Lazy<CurtainWallRoundingManager>>().Value.Run(application);
     }
 }

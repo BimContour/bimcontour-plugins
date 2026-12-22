@@ -1,3 +1,4 @@
+using System.Threading;
 using Autodesk.Revit.ApplicationServices;
 using BimContour.Revit.CurtainWallRounding.Services;
 using BimContour.Revit.CurtainWallRounding.ViewModels;
@@ -46,6 +47,8 @@ public static class Host
             services.AddSingleton<SetupTabView>();
             services.AddSingleton<MainView>();
             services.AddSingleton<CurtainWallRoundingManager>();
+            services.AddSingleton(provider => new Lazy<CurtainWallRoundingManager>(
+                provider.GetRequiredService<CurtainWallRoundingManager>, LazyThreadSafetyMode.PublicationOnly));
 
             // Shared instruction (BimContour.Revit.Ui): opens this plugin's own docs as HTML in the browser.
             var assemblyDirectory = HotReloadRuntime.ResolveAssemblyDirectory(typeof(CurtainWallRoundingPlugin).Assembly);

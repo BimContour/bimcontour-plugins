@@ -12,7 +12,6 @@ public sealed class CurtainWallRoundingManager
 {
     private readonly MainViewModel _viewModel;
     private readonly MainView _view;
-    private static bool _windowShown;
 
     /// <summary>Creates the manager.</summary>
     public CurtainWallRoundingManager(MainViewModel viewModel, MainView view)
@@ -27,7 +26,6 @@ public sealed class CurtainWallRoundingManager
     {
         _viewModel.Initialize(uiApplication);
         _view.ShowOwned(uiApplication.MainWindowHandle);
-        _windowShown = true;
     }
 
     /// <summary>
@@ -35,10 +33,5 @@ public sealed class CurtainWallRoundingManager
     ///     Called by the plugin's <c>OnShutdown</c>: WPF does not raise <c>Closing</c> for plugin
     ///     windows when Revit exits.
     /// </summary>
-    public static void PersistGeometryIfShown()
-    {
-        if (!_windowShown) return;
-
-        Host.GetService<CurtainWallRoundingManager>()._view.PersistGeometry();
-    }
+    public void PersistGeometryIfShown() => _view.PersistGeometry();
 }
