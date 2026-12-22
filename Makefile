@@ -43,6 +43,7 @@ STUBCODE_TESTS = tests/BimContour.Revit.StubCode.Core.Tests/BimContour.Revit.Stu
 SMARTCONTOUR_TESTS = tests/BimContour.Revit.SmartContour.Core.Tests/BimContour.Revit.SmartContour.Core.Tests.csproj
 SMARTMARDemo_TESTS = tests/BimContour.Revit.SmartMarks.Core.Tests/BimContour.Revit.SmartMarks.Core.Tests.csproj
 MULLION_MERGE_TESTS = tests/BimContour.Revit.MullionMerge.Core.Tests/BimContour.Revit.MullionMerge.Core.Tests.csproj
+CURTAIN_WALL_ROUNDING_TESTS = tests/BimContour.Revit.CurtainWallRounding.Core.Tests/BimContour.Revit.CurtainWallRounding.Core.Tests.csproj
 UI_CORE_TESTS  = tests/BimContour.Revit.Ui.Core.Tests/BimContour.Revit.Ui.Core.Tests.csproj
 MCP_TESTS      = tests/BimContour.Revit.Mcp.Core.Tests/BimContour.Revit.Mcp.Core.Tests.csproj
 REVIT_TESTS    = tests/BimContour.Revit.Sample.Tests/BimContour.Revit.Sample.Tests.csproj
@@ -115,6 +116,7 @@ test: ## Юнит-тесты домена (Core, без Revit)
 	dotnet test $(SMARTCONTOUR_TESTS) -c Debug
 	dotnet test $(SMARTMARDemo_TESTS) -c Debug
 	dotnet test $(MULLION_MERGE_TESTS) -c Debug
+	dotnet test $(CURTAIN_WALL_ROUNDING_TESTS) -c Debug
 	dotnet test $(UI_CORE_TESTS) -c Debug
 	dotnet test $(MCP_TESTS) -c Debug
 	dotnet test $(ELEMENTVOLUME_TESTS) -c Debug

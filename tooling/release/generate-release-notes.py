@@ -20,6 +20,7 @@ VERSION, TAG, PREV_TAG = sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) 
 
 # Longest-first: "ParameterManager" must win over a hypothetical "Parameter" prefix.
 MODULE_PREFIXES = [
+    ("CurtainWallRounding", "CurtainWallRounding"),
     ("ModelInitializator", "ModelInitializator"),
     ("ParameterManager", "ParameterManager"),
     ("ParameterValidator", "ParameterValidator"),

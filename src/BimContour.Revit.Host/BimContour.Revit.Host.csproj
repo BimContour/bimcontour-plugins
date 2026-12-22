@@ -83,6 +83,7 @@
         <ProjectReference Include="..\BimContour.Revit.Tep\BimContour.Revit.Tep.csproj"/>
         <ProjectReference Include="..\BimContour.Revit.Cutoff\BimContour.Revit.Cutoff.csproj"/>
         <ProjectReference Include="..\BimContour.Revit.MullionMerge\BimContour.Revit.MullionMerge.csproj"/>
+        <ProjectReference Include="..\BimContour.Revit.CurtainWallRounding\BimContour.Revit.CurtainWallRounding.csproj"/>
     </ItemGroup>
 
     <ItemGroup>
@@ -225,6 +226,11 @@
                  CopyToOutputDirectory="PreserveNewest"
                  CopyToPublishDirectory="PreserveNewest"
                  PublishDirectory="docs-for-user\MullionMerge"/>
+        <Content Include="..\BimContour.Revit.CurtainWallRounding\docs-for-user\**\*.md"
+                 LinkBase="docs-for-user\CurtainWallRounding"
+                 CopyToOutputDirectory="PreserveNewest"
+                 CopyToPublishDirectory="PreserveNewest"
+                 PublishDirectory="docs-for-user\CurtainWallRounding"/>
     </ItemGroup>
 
     <!--
