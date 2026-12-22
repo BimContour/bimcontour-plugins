@@ -9,6 +9,7 @@ using BimContour.Revit.CurtainWallRounding.Localization;
 using BimContour.Revit.CurtainWallRounding.Models;
 using BimContour.Revit.Ui.Progress;
 using Microsoft.Extensions.Logging;
+using RevitException = Autodesk.Revit.Exceptions.ApplicationException;
 
 namespace BimContour.Revit.CurtainWallRounding.Services;
 
@@ -77,7 +78,7 @@ public sealed class CurtainWallRoundingService
                     {
                         element = document.GetElement(elementId);
                     }
-                    catch (Exception exception)
+                    catch (RevitException exception)
                     {
                         _logger.LogDebug(exception, "CurtainWallRounding: не удалось прочитать выбранный элемент {Id}.", elementId);
                     }
@@ -113,7 +114,7 @@ public sealed class CurtainWallRoundingService
             {
                 typeName = document.GetElement(wall.GetTypeId())?.Name ?? string.Empty;
             }
-            catch (Exception exception)
+            catch (RevitException exception)
             {
                 _logger.LogDebug(exception, "CurtainWallRounding: не удалось прочитать тип витража {Id}.", wall.Id);
             }
@@ -124,7 +125,7 @@ public sealed class CurtainWallRoundingService
                 if (levelId is not null && levelId != ElementId.InvalidElementId)
                     levelName = (document.GetElement(levelId) as Level)?.Name ?? string.Empty;
             }
-            catch (Exception exception)
+            catch (RevitException exception)
             {
                 _logger.LogDebug(exception, "CurtainWallRounding: не удалось прочитать уровень витража {Id}.", wall.Id);
             }
@@ -133,7 +134,7 @@ public sealed class CurtainWallRoundingService
             {
                 curve = (wall.Location as LocationCurve)?.Curve;
             }
-            catch (Exception exception)
+            catch (RevitException exception)
             {
                 _logger.LogDebug(exception, "CurtainWallRounding: не удалось прочитать линию витража {Id}.", wall.Id);
             }
@@ -193,7 +194,7 @@ public sealed class CurtainWallRoundingService
             {
                 wall = document.GetElement(elementId) as Wall;
             }
-            catch (Exception exception)
+            catch (RevitException exception)
             {
                 _logger.LogDebug(exception, "CurtainWallRounding: не удалось прочитать витраж {Id}.", row.ElementId);
             }
@@ -210,7 +211,7 @@ public sealed class CurtainWallRoundingService
             {
                 line = (wall.Location as LocationCurve)?.Curve as Line;
             }
-            catch (Exception exception)
+            catch (RevitException exception)
             {
                 _logger.LogDebug(exception, "CurtainWallRounding: не удалось прочитать линию витража {Id}.", row.ElementId);
             }
@@ -271,7 +272,6 @@ public sealed class CurtainWallRoundingService
             var firstPass = RunRoundingPass(document, editable, firstAnchor, progress);
             if (!firstPass.Committed)
             {
-                Rollback(group);
                 MarkFailed(editable, firstPass.Detail ?? CurtainWallRoundingText.TransactionFailedText);
                 return new RoundingRunResult(RoundingRunIssue.TransactionFailed, firstPass.Detail);
             }
@@ -300,7 +300,6 @@ public sealed class CurtainWallRoundingService
                 var secondPass = RunRoundingPass(document, retry, AnchorMode.End, progress);
                 if (!secondPass.Committed)
                 {
-                    Rollback(group);
                     MarkFailed(editable, secondPass.Detail ?? CurtainWallRoundingText.TransactionFailedText);
                     return new RoundingRunResult(RoundingRunIssue.TransactionFailed, secondPass.Detail);
                 }
@@ -330,7 +329,6 @@ public sealed class CurtainWallRoundingService
                 var revertPass = RunRevertPass(document, needsRevert, progress);
                 if (!revertPass.Committed)
                 {
-                    Rollback(group);
                     MarkFailed(editable, revertPass.Detail ?? CurtainWallRoundingText.TransactionFailedText);
                     return new RoundingRunResult(RoundingRunIssue.TransactionFailed, revertPass.Detail);
                 }
@@ -356,14 +354,12 @@ public sealed class CurtainWallRoundingService
                 if (verified) continue;
 
                 _logger.LogWarning("CurtainWallRounding: итоговая проверка геометрии витража {Id} не прошла.", item.Row.ElementId);
-                Rollback(group);
                 MarkFailed(editable, CurtainWallRoundingText.TransactionFailedText);
                 return new RoundingRunResult(RoundingRunIssue.TransactionFailed);
             }
 
             if (group.Assimilate() != TransactionStatus.Committed)
             {
-                Rollback(group);
                 MarkFailed(editable, CurtainWallRoundingText.TransactionFailedText);
                 return new RoundingRunResult(RoundingRunIssue.TransactionFailed);
             }
@@ -379,12 +375,15 @@ public sealed class CurtainWallRoundingService
                 rows.Count(row => row.Status == RoundingRowStatus.WorksetNotEditable));
             return new RoundingRunResult(RoundingRunIssue.None);
         }
-        catch (Exception exception)
+        catch (Exception exception) when (exception is RevitException or InvalidOperationException)
         {
             _logger.LogError(exception, "CurtainWallRounding: транзакция округления витражей не выполнена.");
-            Rollback(group);
             MarkFailed(editable, exception.Message);
             return new RoundingRunResult(RoundingRunIssue.TransactionFailed, exception.Message);
+        }
+        finally
+        {
+            Rollback(group);
         }
     }
 
@@ -417,7 +416,7 @@ public sealed class CurtainWallRoundingService
         {
             return wall.WallType.Kind == WallKind.Curtain;
         }
-        catch (Exception)
+        catch (RevitException)
         {
             return false;
         }
@@ -451,7 +450,7 @@ public sealed class CurtainWallRoundingService
 
                     location.Curve = BuildTargetLine(item.Start, item.End, item.Row.TargetLengthMillimeters, anchor);
                 }
-                catch (Exception exception)
+                catch (RevitException exception)
                 {
                     _logger.LogWarning(
                         exception,
@@ -477,19 +476,14 @@ public sealed class CurtainWallRoundingService
                 preprocessor.OverlapWarnings);
             return new PassOutcome(true, null);
         }
-        catch (Exception exception)
+        catch (Exception exception) when (exception is RevitException or InvalidOperationException)
         {
             _logger.LogError(exception, "CurtainWallRounding: проход округления витражей не выполнен.");
-            try
-            {
-                if (transaction.GetStatus() == TransactionStatus.Started) transaction.RollBack();
-            }
-            catch (Exception rollbackException)
-            {
-                _logger.LogWarning(rollbackException, "CurtainWallRounding: не удалось откатить транзакцию прохода.");
-            }
-
             return new PassOutcome(false, exception.Message);
+        }
+        finally
+        {
+            Rollback(transaction);
         }
     }
 
@@ -511,7 +505,7 @@ public sealed class CurtainWallRoundingService
                     if (item.Wall.Location is LocationCurve location)
                         location.Curve = Line.CreateBound(item.Start, item.End);
                 }
-                catch (Exception exception)
+                catch (RevitException exception)
                 {
                     _logger.LogWarning(
                         exception,
@@ -527,19 +521,14 @@ public sealed class CurtainWallRoundingService
                 ? new PassOutcome(true, null)
                 : new PassOutcome(false, preprocessor.Error);
         }
-        catch (Exception exception)
+        catch (Exception exception) when (exception is RevitException or InvalidOperationException)
         {
             _logger.LogError(exception, "CurtainWallRounding: не удалось откатить неудачные изменения длин.");
-            try
-            {
-                if (transaction.GetStatus() == TransactionStatus.Started) transaction.RollBack();
-            }
-            catch (Exception rollbackException)
-            {
-                _logger.LogWarning(rollbackException, "CurtainWallRounding: не удалось откатить транзакцию возврата.");
-            }
-
             return new PassOutcome(false, exception.Message);
+        }
+        finally
+        {
+            Rollback(transaction);
         }
     }
 
@@ -578,7 +567,7 @@ public sealed class CurtainWallRoundingService
     }
 
     private static double ReadLength(Wall wall) =>
-        ((LocationCurve)wall.Location).Curve.Length.ToMillimeters();
+        wall.Location is LocationCurve { Curve: Line line } ? line.Length.ToMillimeters() : double.NaN;
 
     private static bool Reached(double actual, double target) =>
         Math.Abs(actual - target) <= VerificationToleranceMillimeters;
@@ -599,13 +588,25 @@ public sealed class CurtainWallRoundingService
         }
     }
 
+    private void Rollback(Transaction transaction)
+    {
+        try
+        {
+            if (transaction.GetStatus() == TransactionStatus.Started) transaction.RollBack();
+        }
+        catch (RevitException exception)
+        {
+            _logger.LogWarning(exception, "CurtainWallRounding: не удалось откатить транзакцию прохода.");
+        }
+    }
+
     private void Rollback(TransactionGroup group)
     {
         try
         {
             if (group.GetStatus() == TransactionStatus.Started) group.RollBack();
         }
-        catch (Exception exception)
+        catch (RevitException exception)
         {
             _logger.LogWarning(exception, "CurtainWallRounding: не удалось откатить группу транзакций округления.");
         }
@@ -630,7 +631,7 @@ public sealed class CurtainWallRoundingService
                 var workset = worksetTable.GetWorkset(worksetId);
                 if (workset is null || workset.IsEditable) continue;
             }
-            catch (Exception)
+            catch (RevitException)
             {
                 // An unreadable workset is reported by the per-row editability check below.
                 continue;
@@ -650,7 +651,7 @@ public sealed class CurtainWallRoundingService
                 worksetsToCheckout.Count);
             return null;
         }
-        catch (Exception exception)
+        catch (RevitException exception)
         {
             _logger.LogWarning(exception, "CurtainWallRounding: не удалось выкупить рабочие наборы перед округлением.");
             return exception.Message;
@@ -669,7 +670,7 @@ public sealed class CurtainWallRoundingService
             var workset = document.GetWorksetTable().GetWorkset(worksetId);
             return workset is null || workset.IsEditable;
         }
-        catch (Exception)
+        catch (RevitException)
         {
             return false;
         }
@@ -681,7 +682,7 @@ public sealed class CurtainWallRoundingService
         {
             return element.WorksetId ?? WorksetId.InvalidWorksetId;
         }
-        catch (Exception)
+        catch (RevitException)
         {
             return WorksetId.InvalidWorksetId;
         }

@@ -11,7 +11,7 @@ namespace BimContour.Revit.CurtainWallRounding.ViewModels;
 /// </summary>
 public sealed partial class MainViewModel : PluginMainViewModelBase
 {
-    [ObservableProperty] private int _selectedTabIndex;
+    [ObservableProperty] public partial int SelectedTabIndex { get; set; }
 
     /// <summary>Creates the window view model.</summary>
     public MainViewModel(

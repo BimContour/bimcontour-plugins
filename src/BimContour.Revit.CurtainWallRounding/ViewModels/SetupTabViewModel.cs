@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
+using System.Runtime.Serialization;
 using System.Windows.Threading;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
@@ -16,6 +18,7 @@ using BimContour.Revit.Ui.ViewModels;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
+using RevitException = Autodesk.Revit.Exceptions.ApplicationException;
 
 namespace BimContour.Revit.CurtainWallRounding.ViewModels;
 
@@ -41,10 +44,10 @@ public sealed partial class SetupTabViewModel : StatusViewModelBase
     private bool _hasPlan;
     private bool _initializing;
 
-    [ObservableProperty] private bool _isBusy;
-    [ObservableProperty] private ChoiceOption<RoundingDirection> _selectedDirectionOption;
-    [ObservableProperty] private ChoiceOption<AnchorMode> _selectedAnchorOption;
-    [ObservableProperty] private ChoiceOption<RoundingScope> _selectedScopeOption;
+    [ObservableProperty] public partial bool IsBusy { get; set; }
+    [ObservableProperty] public partial ChoiceOption<RoundingDirection> SelectedDirectionOption { get; set; }
+    [ObservableProperty] public partial ChoiceOption<AnchorMode> SelectedAnchorOption { get; set; }
+    [ObservableProperty] public partial ChoiceOption<RoundingScope> SelectedScopeOption { get; set; }
 
     /// <summary>Creates the tab and its localized option lists.</summary>
     public SetupTabViewModel(
@@ -81,9 +84,9 @@ public sealed partial class SetupTabViewModel : StatusViewModelBase
             new ChoiceOption<RoundingScope>(RoundingScope.SelectedOnly, CurtainWallRoundingText.ScopeSelectionText)
         ];
 
-        _selectedDirectionOption = DirectionOptions[0];
-        _selectedAnchorOption = AnchorOptions[0];
-        _selectedScopeOption = ScopeOptions[0];
+        SelectedDirectionOption = DirectionOptions[0];
+        SelectedAnchorOption = AnchorOptions[0];
+        SelectedScopeOption = ScopeOptions[0];
     }
 
     /// <summary>Raised on the UI thread after a calculation or a rounding run filled the results table.</summary>
@@ -122,7 +125,7 @@ public sealed partial class SetupTabViewModel : StatusViewModelBase
     public void Initialize(UIApplication uiApplication)
     {
         _uiApplication = uiApplication;
-        var settings = LoadSettings();
+        var settings = _store.Load();
 
         _initializing = true;
         var optionsChanged = SelectedDirectionOption.Value != settings.Direction
@@ -135,8 +138,7 @@ public sealed partial class SetupTabViewModel : StatusViewModelBase
 
         if (optionsChanged) ResetPlan();
 
-        var document = uiApplication.ActiveUIDocument?.Document;
-        var documentKey = document is null ? null : DocumentIdentity.Key(document);
+        var documentKey = DocumentIdentity.Key(uiApplication.ActiveUIDocument?.Document);
         if (_hasPlan && !string.Equals(_planDocumentKey, documentKey, StringComparison.Ordinal))
         {
             ResetPlan();
@@ -193,7 +195,7 @@ public sealed partial class SetupTabViewModel : StatusViewModelBase
                     RunCompleted?.Invoke();
                 });
             }
-            catch (Exception exception)
+            catch (Exception exception) when (exception is RevitException or InvalidOperationException)
             {
                 _logger.LogError(exception, "CurtainWallRounding: не удалось рассчитать длины витражей.");
                 _dispatcher.InvokeIfNeeded(() => SetStatus(
@@ -282,13 +284,17 @@ public sealed partial class SetupTabViewModel : StatusViewModelBase
                     RunCompleted?.Invoke();
                 });
             }
-            catch (Exception exception)
+            catch (Exception exception) when (exception is RevitException or InvalidOperationException)
             {
                 _logger.LogError(exception, "CurtainWallRounding: не удалось округлить длины витражей.");
                 _progress.Close();
-                _dispatcher.InvokeIfNeeded(() => SetStatus(
-                    string.Format(CultureInfo.CurrentCulture, CurtainWallRoundingText.FailedFormatText, exception.Message),
-                    StatusMessageType.Error));
+                _dispatcher.InvokeIfNeeded(() =>
+                {
+                    ResetPlan();
+                    SetStatus(
+                        string.Format(CultureInfo.CurrentCulture, CurtainWallRoundingText.FailedFormatText, exception.Message),
+                        StatusMessageType.Error);
+                });
             }
             finally
             {
@@ -354,19 +360,6 @@ public sealed partial class SetupTabViewModel : StatusViewModelBase
             skipped);
     }
 
-    private AppSettings LoadSettings()
-    {
-        try
-        {
-            return _store.Load();
-        }
-        catch (Exception exception)
-        {
-            _logger.LogWarning(exception, "CurtainWallRounding: не удалось загрузить настройки.");
-            return new AppSettings();
-        }
-    }
-
     private void SaveSettings()
     {
         try
@@ -377,7 +370,7 @@ public sealed partial class SetupTabViewModel : StatusViewModelBase
             settings.Scope = SelectedScopeOption.Value;
             _store.Save(settings);
         }
-        catch (Exception exception)
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or SerializationException)
         {
             _logger.LogWarning(exception, "CurtainWallRounding: не удалось сохранить настройки.");
         }

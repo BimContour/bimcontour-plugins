@@ -13,8 +13,14 @@ namespace BimContour.Revit.CurtainWallRounding.ViewModels;
 /// </summary>
 public sealed partial class ResultsTabViewModel : ObservableObject
 {
-    [ObservableProperty] private bool _isEmpty = true;
-    [ObservableProperty] private string _summaryText = string.Empty;
+    [ObservableProperty] public partial bool IsEmpty { get; set; }
+    [ObservableProperty] public partial string SummaryText { get; set; }
+
+    public ResultsTabViewModel()
+    {
+        IsEmpty = true;
+        SummaryText = string.Empty;
+    }
 
     /// <summary>The displayed rows after the table filters.</summary>
     public BulkObservableCollection<RoundingRowViewModel> Rows { get; } = new();
