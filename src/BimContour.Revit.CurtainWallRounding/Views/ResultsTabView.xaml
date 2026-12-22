@@ -1,0 +1,149 @@
+<UserControl
+    x:Class="BimContour.Revit.CurtainWallRounding.Views.ResultsTabView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:viewModel="clr-namespace:BimContour.Revit.CurtainWallRounding.ViewModels"
+    xmlns:text="clr-namespace:BimContour.Revit.CurtainWallRounding.Localization"
+    xmlns:tables="http://bimcontour.ru/revit/ui/tables"
+    xmlns:controls="http://bimcontour.ru/revit/ui/controls"
+    mc:Ignorable="d"
+    d:DataContext="{d:DesignInstance viewModel:ResultsTabViewModel}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <controls:UiResources />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="0" Margin="0,0,2,6">
+            <TextBlock
+                x:Name="RowCounter"
+                DockPanel.Dock="Right"
+                Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+            <TextBlock
+                Text="{Binding SummaryText}"
+                Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                TextTrimming="CharacterEllipsis" />
+        </DockPanel>
+
+        <Grid Grid.Row="1">
+            <DataGrid
+                x:Name="ResultsGrid"
+                ItemsSource="{Binding Rows}"
+                AutoGenerateColumns="False"
+                CanUserAddRows="False"
+                CanUserSortColumns="True"
+                CanUserResizeColumns="True"
+                IsReadOnly="True"
+                HeadersVisibility="Column"
+                Style="{StaticResource FilterableTableStyle}"
+                ScrollViewer.CanContentScroll="True"
+                tables:TableFiltering.CounterTarget="{Binding ElementName=RowCounter}">
+                <DataGrid.Columns>
+                    <DataGridTextColumn
+                        Binding="{Binding IdText}"
+                        Header="{x:Static text:CurtainWallRoundingText.ColumnIdText}"
+                        Width="70"
+                        IsReadOnly="True"
+                        SortMemberPath="Id"
+                        tables:TableFiltering.FilterPath="IdText" />
+                    <DataGridTextColumn
+                        Binding="{Binding LevelName}"
+                        Header="{x:Static text:CurtainWallRoundingText.ColumnLevelText}"
+                        Width="150"
+                        IsReadOnly="True"
+                        SortMemberPath="LevelName"
+                        tables:TableFiltering.FilterPath="LevelName">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="VerticalAlignment" Value="Center" />
+                                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                    <DataGridTextColumn
+                        Binding="{Binding TypeName}"
+                        Header="{x:Static text:CurtainWallRoundingText.ColumnTypeText}"
+                        Width="165"
+                        IsReadOnly="True"
+                        SortMemberPath="TypeName"
+                        tables:TableFiltering.FilterPath="TypeName">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="VerticalAlignment" Value="Center" />
+                                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                    <DataGridTextColumn
+                        Binding="{Binding OriginalLengthText}"
+                        Header="{x:Static text:CurtainWallRoundingText.ColumnOriginalText}"
+                        Width="115"
+                        IsReadOnly="True"
+                        SortMemberPath="OriginalLength"
+                        tables:TableFiltering.FilterPath="OriginalLengthText" />
+                    <DataGridTextColumn
+                        Binding="{Binding TargetLengthText}"
+                        Header="{x:Static text:CurtainWallRoundingText.ColumnTargetText}"
+                        Width="125"
+                        IsReadOnly="True"
+                        SortMemberPath="TargetLength"
+                        tables:TableFiltering.FilterPath="TargetLengthText" />
+                    <DataGridTextColumn
+                        Binding="{Binding DeltaLengthText}"
+                        Header="{x:Static text:CurtainWallRoundingText.ColumnDeltaText}"
+                        Width="120"
+                        IsReadOnly="True"
+                        SortMemberPath="DeltaLength"
+                        tables:TableFiltering.FilterPath="DeltaLengthText" />
+                    <DataGridTemplateColumn
+                        Header="{x:Static text:CurtainWallRoundingText.ColumnStatusText}"
+                        Width="150"
+                        SortMemberPath="StatusText"
+                        tables:TableFiltering.FilterPath="StatusText"
+                        tables:TableFiltering.ValuesOnly="True">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock
+                                    Text="{Binding StatusText}"
+                                    Foreground="{Binding StatusBrush}"
+                                    FontWeight="SemiBold"
+                                    VerticalAlignment="Center"
+                                    TextTrimming="CharacterEllipsis"
+                                    ToolTip="{Binding Detail}" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn
+                        Binding="{Binding Detail}"
+                        Header="{x:Static text:CurtainWallRoundingText.ColumnDetailText}"
+                        Width="*"
+                        IsReadOnly="True"
+                        SortMemberPath="Detail"
+                        tables:TableFiltering.FilterPath="Detail">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="VerticalAlignment" Value="Center" />
+                                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                                <Setter Property="ToolTip" Value="{Binding Detail}" />
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+
+            <controls:TableEmptyOverlay
+                IsEmpty="{Binding IsEmpty}"
+                Message="{x:Static text:CurtainWallRoundingText.EmptyTableText}" />
+        </Grid>
+    </Grid>
+</UserControl>
