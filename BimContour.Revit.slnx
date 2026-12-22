@@ -18,7 +18,7 @@
     <File Path="README.md"/>
   </Folder>
   <Folder Name="/src/">
-    <Project Path="src/BimContour.Revit.Mcp.Server/BimContour.Revit.Mcp.Server.csproj">
+    <Project Path="template/src/BimContour.Revit.Mcp.Server/BimContour.Revit.Mcp.Server.csproj">
       <BuildType Solution="Debug.R22|*" Project="Debug"/>
       <BuildType Solution="Debug.R23|*" Project="Debug"/>
       <BuildType Solution="Debug.R24|*" Project="Debug"/>
@@ -32,7 +32,7 @@
       <BuildType Solution="Release.R26|*" Project="Release"/>
       <BuildType Solution="Release.R27|*" Project="Release"/>
     </Project>
-    <Project Path="src/BimContour.Revit.Mcp/BimContour.Revit.Mcp.csproj">
+    <Project Path="template/src/BimContour.Revit.Mcp/BimContour.Revit.Mcp.csproj">
       <BuildType Solution="Debug.R22|*" Project="Debug.R22"/>
       <BuildType Solution="Debug.R23|*" Project="Debug.R23"/>
       <BuildType Solution="Debug.R24|*" Project="Debug.R24"/>
@@ -46,7 +46,7 @@
       <BuildType Solution="Release.R26|*" Project="Release.R26"/>
       <BuildType Solution="Release.R27|*" Project="Release.R27"/>
     </Project>
-    <Project Path="src/BimContour.Revit.Mcp.Core/BimContour.Revit.Mcp.Core.csproj">
+    <Project Path="template/src/BimContour.Revit.Mcp.Core/BimContour.Revit.Mcp.Core.csproj">
       <BuildType Solution="Debug.R22|*" Project="Debug"/>
       <BuildType Solution="Debug.R23|*" Project="Debug"/>
       <BuildType Solution="Debug.R24|*" Project="Debug"/>
@@ -60,7 +60,7 @@
       <BuildType Solution="Release.R26|*" Project="Release"/>
       <BuildType Solution="Release.R27|*" Project="Release"/>
     </Project>
-    <Project Path="src/BimContour.Revit.Sample/BimContour.Revit.Sample.csproj">
+    <Project Path="template/src/BimContour.Revit.Sample/BimContour.Revit.Sample.csproj">
       <BuildType Solution="Debug.R22|*" Project="Debug.R22"/>
       <BuildType Solution="Debug.R23|*" Project="Debug.R23"/>
       <BuildType Solution="Debug.R24|*" Project="Debug.R24"/>
@@ -74,7 +74,7 @@
       <BuildType Solution="Release.R26|*" Project="Release.R26"/>
       <BuildType Solution="Release.R27|*" Project="Release.R27"/>
     </Project>
-    <Project Path="src/BimContour.Revit.RibbonSettings/BimContour.Revit.RibbonSettings.csproj">
+    <Project Path="template/src/BimContour.Revit.RibbonSettings/BimContour.Revit.RibbonSettings.csproj">
       <BuildType Solution="Debug.R22|*" Project="Debug.R22"/>
       <BuildType Solution="Debug.R23|*" Project="Debug.R23"/>
       <BuildType Solution="Debug.R24|*" Project="Debug.R24"/>
@@ -88,7 +88,7 @@
       <BuildType Solution="Release.R26|*" Project="Release.R26"/>
       <BuildType Solution="Release.R27|*" Project="Release.R27"/>
     </Project>
-    <Project Path="src/BimContour.Revit.Sample.Core/BimContour.Revit.Sample.Core.csproj">
+    <Project Path="template/src/BimContour.Revit.Sample.Core/BimContour.Revit.Sample.Core.csproj">
       <BuildType Solution="Debug.R22|*" Project="Debug"/>
       <BuildType Solution="Debug.R23|*" Project="Debug"/>
       <BuildType Solution="Debug.R24|*" Project="Debug"/>
@@ -158,7 +158,7 @@
       <BuildType Solution="Release.R26|*" Project="Release"/>
       <BuildType Solution="Release.R27|*" Project="Release"/>
     </Project>
-    <Project Path="src/BimContour.Revit.Abstractions/BimContour.Revit.Abstractions.csproj">
+    <Project Path="template/src/BimContour.Revit.Abstractions/BimContour.Revit.Abstractions.csproj">
       <BuildType Solution="Debug.R22|*" Project="Debug.R22"/>
       <BuildType Solution="Debug.R23|*" Project="Debug.R23"/>
       <BuildType Solution="Debug.R24|*" Project="Debug.R24"/>
@@ -172,7 +172,7 @@
       <BuildType Solution="Release.R26|*" Project="Release.R26"/>
       <BuildType Solution="Release.R27|*" Project="Release.R27"/>
     </Project>
-    <Project Path="src/BimContour.Revit.HotReload.Core/BimContour.Revit.HotReload.Core.csproj">
+    <Project Path="template/src/BimContour.Revit.HotReload.Core/BimContour.Revit.HotReload.Core.csproj">
       <BuildType Solution="Debug.R22|*" Project="Debug"/>
       <BuildType Solution="Debug.R23|*" Project="Debug"/>
       <BuildType Solution="Debug.R24|*" Project="Debug"/>
@@ -186,7 +186,7 @@
       <BuildType Solution="Release.R26|*" Project="Release"/>
       <BuildType Solution="Release.R27|*" Project="Release"/>
     </Project>
-    <Project Path="src/BimContour.Revit.Platform/BimContour.Revit.Platform.csproj">
+    <Project Path="template/src/BimContour.Revit.Platform/BimContour.Revit.Platform.csproj">
       <BuildType Solution="Debug.R22|*" Project="Debug.R22"/>
       <BuildType Solution="Debug.R23|*" Project="Debug.R23"/>
       <BuildType Solution="Debug.R24|*" Project="Debug.R24"/>
@@ -200,7 +200,7 @@
       <BuildType Solution="Release.R26|*" Project="Release.R26"/>
       <BuildType Solution="Release.R27|*" Project="Release.R27"/>
     </Project>
-    <Project Path="src/BimContour.Revit.Ui/BimContour.Revit.Ui.csproj">
+    <Project Path="template/src/BimContour.Revit.Ui/BimContour.Revit.Ui.csproj">
       <BuildType Solution="Debug.R22|*" Project="Debug.R22"/>
       <BuildType Solution="Debug.R23|*" Project="Debug.R23"/>
       <BuildType Solution="Debug.R24|*" Project="Debug.R24"/>
@@ -214,7 +214,7 @@
       <BuildType Solution="Release.R26|*" Project="Release.R26"/>
       <BuildType Solution="Release.R27|*" Project="Release.R27"/>
     </Project>
-    <Project Path="src/BimContour.Revit.Ui.Core/BimContour.Revit.Ui.Core.csproj">
+    <Project Path="template/src/BimContour.Revit.Ui.Core/BimContour.Revit.Ui.Core.csproj">
       <BuildType Solution="Debug.R22|*" Project="Debug"/>
       <BuildType Solution="Debug.R23|*" Project="Debug"/>
       <BuildType Solution="Debug.R24|*" Project="Debug"/>
@@ -228,7 +228,7 @@
       <BuildType Solution="Release.R26|*" Project="Release"/>
       <BuildType Solution="Release.R27|*" Project="Release"/>
     </Project>
-    <Project Path="src/BimContour.Revit.Host/BimContour.Revit.Host.csproj">
+    <Project Path="template/src/BimContour.Revit.Host/BimContour.Revit.Host.csproj">
       <BuildType Solution="Debug.R22|*" Project="Debug.R22"/>
       <BuildType Solution="Debug.R23|*" Project="Debug.R23"/>
       <BuildType Solution="Debug.R24|*" Project="Debug.R24"/>
@@ -890,7 +890,7 @@
     </Project>
   </Folder>
   <Folder Name="/tests/">
-    <Project Path="tests/BimContour.Revit.Mcp.Core.Tests/BimContour.Revit.Mcp.Core.Tests.csproj">
+    <Project Path="template/tests/BimContour.Revit.Mcp.Core.Tests/BimContour.Revit.Mcp.Core.Tests.csproj">
       <BuildType Solution="Debug.R22|*" Project="Debug"/>
       <BuildType Solution="Debug.R23|*" Project="Debug"/>
       <BuildType Solution="Debug.R24|*" Project="Debug"/>
@@ -904,7 +904,7 @@
       <BuildType Solution="Release.R26|*" Project="Release"/>
       <BuildType Solution="Release.R27|*" Project="Release"/>
     </Project>
-    <Project Path="tests/BimContour.Revit.Sample.Tests/BimContour.Revit.Sample.Tests.csproj">
+    <Project Path="template/tests/BimContour.Revit.Sample.Tests/BimContour.Revit.Sample.Tests.csproj">
       <BuildType Solution="Debug.R22|*" Project="Debug.R22"/>
       <BuildType Solution="Debug.R23|*" Project="Debug.R23"/>
       <BuildType Solution="Debug.R24|*" Project="Debug.R24"/>
@@ -918,7 +918,7 @@
       <BuildType Solution="Release.R26|*" Project="Release.R26"/>
       <BuildType Solution="Release.R27|*" Project="Release.R27"/>
     </Project>
-    <Project Path="tests/BimContour.Revit.Sample.Core.Tests/BimContour.Revit.Sample.Core.Tests.csproj">
+    <Project Path="template/tests/BimContour.Revit.Sample.Core.Tests/BimContour.Revit.Sample.Core.Tests.csproj">
       <BuildType Solution="Debug.R22|*" Project="Debug"/>
       <BuildType Solution="Debug.R23|*" Project="Debug"/>
       <BuildType Solution="Debug.R24|*" Project="Debug"/>
@@ -1128,7 +1128,7 @@
       <BuildType Solution="Release.R26|*" Project="Release"/>
       <BuildType Solution="Release.R27|*" Project="Release"/>
     </Project>
-    <Project Path="tests/BimContour.Revit.Ui.Core.Tests/BimContour.Revit.Ui.Core.Tests.csproj">
+    <Project Path="template/tests/BimContour.Revit.Ui.Core.Tests/BimContour.Revit.Ui.Core.Tests.csproj">
       <BuildType Solution="Debug.R22|*" Project="Debug"/>
       <BuildType Solution="Debug.R23|*" Project="Debug"/>
       <BuildType Solution="Debug.R24|*" Project="Debug"/>

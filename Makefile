@@ -22,7 +22,7 @@ REVIT ?= 22
 DEV_STAMP := $(shell powershell -NoProfile -Command "Set-Content .devstamp (((Get-Content .devstamp -Raw -ErrorAction SilentlyContinue) -as [int]) % 65534 + 1); (Get-Content .devstamp -Raw).Trim()")
 
 SLN            = BimContour.Revit.slnx
-CORE_TESTS     = tests/BimContour.Revit.Sample.Core.Tests/BimContour.Revit.Sample.Core.Tests.csproj
+CORE_TESTS     = template/tests/BimContour.Revit.Sample.Core.Tests/BimContour.Revit.Sample.Core.Tests.csproj
 MODEL_TESTS    = tests/BimContour.Revit.ModelInitializator.Core.Tests/BimContour.Revit.ModelInitializator.Core.Tests.csproj
 PARAM_TESTS    = tests/BimContour.Revit.ParameterManager.Core.Tests/BimContour.Revit.ParameterManager.Core.Tests.csproj
 TEP_TESTS      = tests/BimContour.Revit.Tep.Core.Tests/BimContour.Revit.Tep.Core.Tests.csproj
@@ -44,9 +44,9 @@ SMARTCONTOUR_TESTS = tests/BimContour.Revit.SmartContour.Core.Tests/BimContour.R
 SMARTMARDemo_TESTS = tests/BimContour.Revit.SmartMarks.Core.Tests/BimContour.Revit.SmartMarks.Core.Tests.csproj
 MULLION_MERGE_TESTS = tests/BimContour.Revit.MullionMerge.Core.Tests/BimContour.Revit.MullionMerge.Core.Tests.csproj
 CURTAIN_WALL_ROUNDING_TESTS = tests/BimContour.Revit.CurtainWallRounding.Core.Tests/BimContour.Revit.CurtainWallRounding.Core.Tests.csproj
-UI_CORE_TESTS  = tests/BimContour.Revit.Ui.Core.Tests/BimContour.Revit.Ui.Core.Tests.csproj
-MCP_TESTS      = tests/BimContour.Revit.Mcp.Core.Tests/BimContour.Revit.Mcp.Core.Tests.csproj
-REVIT_TESTS    = tests/BimContour.Revit.Sample.Tests/BimContour.Revit.Sample.Tests.csproj
+UI_CORE_TESTS  = template/tests/BimContour.Revit.Ui.Core.Tests/BimContour.Revit.Ui.Core.Tests.csproj
+MCP_TESTS      = template/tests/BimContour.Revit.Mcp.Core.Tests/BimContour.Revit.Mcp.Core.Tests.csproj
+REVIT_TESTS    = template/tests/BimContour.Revit.Sample.Tests/BimContour.Revit.Sample.Tests.csproj
 MODEL_REVIT    = tests/BimContour.Revit.ModelInitializator.Tests/BimContour.Revit.ModelInitializator.Tests.csproj
 PARAM_REVIT    = tests/BimContour.Revit.ParameterManager.Tests/BimContour.Revit.ParameterManager.Tests.csproj
 LEVEL_REVIT    = tests/BimContour.Revit.LevelParameter.Tests/BimContour.Revit.LevelParameter.Tests.csproj
@@ -89,9 +89,9 @@ deploy: ## Собрать и задеплоить host в Addins (версион
 	dotnet build $(SLN) -c Debug.R$(REVIT) -p:LaunchRevit=false -p:DevStamp=$(DEV_STAMP)
 
 seal: ## Запечатать модули в единые DLL (Release-сборка + ILRepack, как шаг CI)
-	dotnet build src/BimContour.Revit.Host/BimContour.Revit.Host.csproj -c Release.R$(REVIT) -p:LaunchRevit=false -p:DeployAddin=false
+	dotnet build template/src/BimContour.Revit.Host/BimContour.Revit.Host.csproj -c Release.R$(REVIT) -p:LaunchRevit=false -p:DeployAddin=false
 	powershell -NoProfile -ExecutionPolicy Bypass -File tooling/seal/seal-modules.ps1 \
-		-PublishDir "src/BimContour.Revit.Host/bin/Release.R$(REVIT)/publish/BimContour.Revit.Host" \
+		-PublishDir "template/src/BimContour.Revit.Host/bin/Release.R$(REVIT)/publish/BimContour.Revit.Host" \
 		-RevitVersion "20$(REVIT)"
 
 test: ## Юнит-тесты домена (Core, без Revit)

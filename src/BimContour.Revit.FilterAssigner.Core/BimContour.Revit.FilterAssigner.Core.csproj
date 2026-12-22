@@ -15,7 +15,7 @@
 
     <ItemGroup>
         <!-- Reuses ElementFilterDefinition and the parameter rule types from the shared UI core. -->
-        <ProjectReference Include="..\BimContour.Revit.Ui.Core\BimContour.Revit.Ui.Core.csproj"/>
+        <ProjectReference Include="..\..\template\src\BimContour.Revit.Ui.Core\BimContour.Revit.Ui.Core.csproj"/>
     </ItemGroup>
 
 </Project>

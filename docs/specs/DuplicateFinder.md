@@ -260,7 +260,7 @@ public static class DuplicateDeletionPlanner
 
 | Область | Файлы |
 |---|---|
-| Lead (`lead`) | `docs/specs/DuplicateFinder.md`, `docs/modules.md`, `BimContour.Revit.slnx`, `src/BimContour.Revit.Host/BimContour.Revit.Host.csproj`, `Makefile`, `AGENTS.md`, `README.md`, `AppSettings.cs`/`Host.cs`/`Constants.cs`/`DuplicateFinderPlugin.cs` модуля |
+| Lead (`lead`) | `docs/specs/DuplicateFinder.md`, `docs/modules.md`, `BimContour.Revit.slnx`, `template/src/BimContour.Revit.Host/BimContour.Revit.Host.csproj`, `Makefile`, `AGENTS.md`, `README.md`, `AppSettings.cs`/`Host.cs`/`Constants.cs`/`DuplicateFinderPlugin.cs` модуля |
 | Core | `src/BimContour.Revit.DuplicateFinder.Core/**` (`Detection/ElementSnapshot`, `Detection/DuplicateDetector`, `Detection/BoxComparer`, `Deletion/DuplicateDeletionPlanner`, `Geometry/Bounds3`, `Units/UnitConverter`, `Summary/DuplicateSummaryText`) |
 | Revit-слой | `src/BimContour.Revit.DuplicateFinder/**` (csproj, Services, ViewModels, Views, Managers, Commands, `icons.json`, `Resources/Icons/**` через `make icons`) |
 | Справка | `src/BimContour.Revit.DuplicateFinder/docs-for-user/**` |

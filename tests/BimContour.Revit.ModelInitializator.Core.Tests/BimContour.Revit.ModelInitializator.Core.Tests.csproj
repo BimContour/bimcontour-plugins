@@ -14,7 +14,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\..\src\BimContour.Revit.ModelInitializator.Core\BimContour.Revit.ModelInitializator.Core.csproj"/>
-        <ProjectReference Include="..\..\src\BimContour.Revit.Ui.Core\BimContour.Revit.Ui.Core.csproj"/>
+        <ProjectReference Include="..\..\template\src\BimContour.Revit.Ui.Core\BimContour.Revit.Ui.Core.csproj"/>
     </ItemGroup>
 
 </Project>
