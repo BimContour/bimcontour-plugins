@@ -17,7 +17,7 @@ The project provides development builds from `main` as-is and does not support t
 The project does not use public issues for security reports.
 A reporter uses GitHub's private vulnerability reporting:
 
-<https://github.com/BimContour/bimcontour-plugins/security/advisories/new>
+<https://github.com/BimContour/bimcontour-revit-plugins/security/advisories/new>
 
 A report includes:
 
