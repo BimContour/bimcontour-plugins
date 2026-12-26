@@ -8,7 +8,7 @@ The module set, build process, UI template, and known issues are in [AGENTS.md](
 Per-module behavior such as tabs, statuses, and settings is in [docs/modules.md](docs/modules.md).
 
 - Installer, versions, and release notes: [Releases](https://github.com/BimContour/bimcontour-revit-plugins/releases).
-- Plugin catalogue site: [BimContour/bimcontour-site](https://github.com/BimContour/bimcontour-site), published on [GitHub Pages](https://bimcontour.github.io/bimcontour-site/).
+- Plugin catalogue and user guides: [BimContour Revit Plugins on the organization portal](https://bimcontour.github.io/en/projects/bimcontour-revit-plugins/). Each plugin page includes the official description and the complete `docs-for-user` guide.
 - Community: [Contributing](CONTRIBUTING.md), [Code of Conduct](CODE_OF_CONDUCT.md), and [Security Policy](SECURITY.md).
 
 ## Logs and data
